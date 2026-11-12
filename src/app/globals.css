@@ -52,6 +52,10 @@
     --tooltip-text: #0a0a0a;
     --tooltip-border: #e5e5e5;
     --tooltip-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+
+    /* Typography Font Stacks */
+    --font-display: 'Bricolage Grotesque', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-serif: 'Source Serif 4', Georgia, Cambria, 'Times New Roman', serif;
   }
 
   /* Light Theme Variant */
@@ -105,12 +109,12 @@
   body {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: var(--font-serif), 'Noto Nastaliq Urdu', Georgia, Cambria, serif;
+    font-family: var(--font-serif), 'Source Serif 4', 'Noto Nastaliq Urdu', Georgia, Cambria, serif;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   h1, h2, h3, h4, h5, h6, button, nav, tab, input, textarea, select, [data-font-display] {
-    font-family: var(--font-display), 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-display), 'Bricolage Grotesque', 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
   }
 }
 

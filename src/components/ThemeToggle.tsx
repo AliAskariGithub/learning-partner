@@ -6,11 +6,21 @@ import { Sun, Moon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle({
+  className,
+  side = 'bottom',
+}: {
+  className?: string;
+  side?: 'top' | 'bottom' | 'left' | 'right';
+}) {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <Tooltip content={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
+    <Tooltip
+      side={side}
+      align="end"
+      content={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+    >
       <Button
         variant="ghost"
         size="icon"

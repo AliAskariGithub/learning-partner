@@ -45,8 +45,8 @@ export function PageShell({
       <MarketingHeader isLoggedIn={isLoggedIn} />
 
       <main className="flex-1">
-        {/* Page Hero */}
-        <section className="pt-10 sm:pt-16 pb-8 sm:pb-12 px-4 sm:px-6 border-b border-border/40 bg-gradient-to-b from-surface/40 to-background">
+        {/* Page Hero (Clean & Divider-Free) */}
+        <section className="pt-10 sm:pt-16 pb-6 sm:pb-8 px-4 sm:px-6">
           <div className={cn('mx-auto text-center flex flex-col items-center', maxWidthClasses)}>
             {badge && (
               <motion.div
@@ -54,7 +54,7 @@ export function PageShell({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
               >
-                <Badge variant="neutral" className="mb-4 text-[11px] sm:text-xs">
+                <Badge variant="brand" className="mb-4 text-[11px] sm:text-xs font-sans">
                   {badge}
                 </Badge>
               </motion.div>
@@ -74,7 +74,7 @@ export function PageShell({
                 initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.15 }}
-                className="mt-4 sm:mt-5 text-sm sm:text-lg text-muted-foreground max-w-2xl font-serif leading-relaxed"
+                className="mt-4 sm:mt-5 text-sm sm:text-lg text-muted-foreground max-w-2xl font-sans leading-relaxed"
               >
                 {intro}
               </motion.p>

@@ -27,6 +27,7 @@ export function Tooltip({
   const [visible, setVisible] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [coords, setCoords] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
+  const [activeSide, setActiveSide] = useState<'top' | 'bottom' | 'left' | 'right'>(side);
   const triggerRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -41,27 +42,42 @@ export function Tooltip({
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
     const gap = 8;
+    const estimatedHeight = 36;
+
+    // Smart auto-collision flip to prevent cutting off at viewport edges
+    let computedSide = side;
+    if (side === 'top' && rect.top - gap - estimatedHeight < 0) {
+      computedSide = 'bottom';
+    } else if (side === 'bottom' && rect.bottom + gap + estimatedHeight > window.innerHeight) {
+      computedSide = 'top';
+    }
+    setActiveSide(computedSide);
 
     let top = 0;
     let left = 0;
 
-    if (side === 'top') {
+    if (computedSide === 'top') {
       top = rect.top - gap;
       if (align === 'start') left = rect.left;
       else if (align === 'end') left = rect.right;
       else left = rect.left + rect.width / 2;
-    } else if (side === 'bottom') {
+    } else if (computedSide === 'bottom') {
       top = rect.bottom + gap;
       if (align === 'start') left = rect.left;
       else if (align === 'end') left = rect.right;
       else left = rect.left + rect.width / 2;
-    } else if (side === 'left') {
+    } else if (computedSide === 'left') {
       top = rect.top + rect.height / 2;
       left = rect.left - gap;
     } else {
       // right
       top = rect.top + rect.height / 2;
       left = rect.right + gap;
+    }
+
+    // Clamp horizontally within screen
+    if (typeof window !== 'undefined') {
+      left = Math.max(16, Math.min(window.innerWidth - 16, left));
     }
 
     setCoords({ top, left });
@@ -89,19 +105,19 @@ export function Tooltip({
     return <>{children}</>;
   }
 
-  // Calculate transform origin & translation based on side/align
+  // Calculate transform origin & translation based on activeSide/align
   const getTransform = () => {
-    if (side === 'top') {
+    if (activeSide === 'top') {
       if (align === 'start') return 'translateY(-100%)';
       if (align === 'end') return 'translate(-100%, -100%)';
       return 'translate(-50%, -100%)';
     }
-    if (side === 'bottom') {
+    if (activeSide === 'bottom') {
       if (align === 'start') return 'translateY(0)';
       if (align === 'end') return 'translate(-100%, 0)';
       return 'translate(-50%, 0)';
     }
-    if (side === 'left') {
+    if (activeSide === 'left') {
       return 'translate(-100%, -50%)';
     }
     // right
@@ -133,7 +149,11 @@ export function Tooltip({
                 }}
               >
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.94, y: side === 'top' ? 3 : side === 'bottom' ? -3 : 0 }}
+                  initial={{
+                    opacity: 0,
+                    scale: 0.94,
+                    y: activeSide === 'top' ? 3 : activeSide === 'bottom' ? -3 : 0,
+                  }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.94 }}
                   transition={{ duration: 0.12, ease: 'easeOut' }}

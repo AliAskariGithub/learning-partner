@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { motion } from 'framer-motion';
 import { Button, Badge, Card } from '@/components/ui';
 import {
   UploadCloud,
@@ -16,199 +15,200 @@ import {
   FileText,
   AlertCircle,
   Sliders,
+  ShieldCheck,
 } from 'lucide-react';
 
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
-}
+const sectionVariants = {
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.15 },
+  transition: { duration: 0.5, ease: 'easeOut' },
+};
+
+const cardItemVariants = {
+  initial: { opacity: 0, y: 16 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.2 },
+  transition: { duration: 0.4, ease: 'easeOut' },
+};
 
 export function HowItWorksClient({ isLoggedIn }: { isLoggedIn: boolean }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    const ctx = gsap.context(() => {
-      gsap.from('.step-card', {
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: 'top 85%',
-        },
-        y: 40,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.2,
-        ease: 'power3.out',
-      });
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
-    <div ref={containerRef} className="space-y-16 sm:space-y-24">
+    <div className="space-y-16 sm:space-y-24">
       {/* 3 STEPS STORYTELLING */}
-      <section className="space-y-8">
+      <motion.section {...sectionVariants} className="space-y-8">
         <div className="text-center max-w-xl mx-auto space-y-2">
           <Badge variant="neutral">The 3-Step Journey</Badge>
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
-            Simple to Use, Transparent by Design
+            Simple to Use, Honest by Design
           </h2>
-        </div>
-
-        <div className="space-y-6">
-          {/* Step 1 */}
-          <Card className="step-card p-6 sm:p-8 bg-surface border-border flex flex-col md:flex-row gap-6 items-start">
-            <div className="w-12 h-12 rounded-2xl bg-brand-500/10 text-brand-500 flex items-center justify-center font-display font-extrabold text-lg shrink-0">
-              1
-            </div>
-            <div className="space-y-2 flex-1">
-              <div className="flex items-center gap-2">
-                <UploadCloud className="w-4 h-4 text-brand-500" />
-                <h3 className="font-display font-bold text-lg sm:text-xl text-foreground">
-                  Add Your Sources
-                </h3>
-              </div>
-              <p className="font-serif text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Upload your lecture PDFs, syllabi, course slides, Word documents, Markdown files, or paste public web URLs. Your raw files are parsed into clean text, stripped of layout junk, and indexed into manageable passages.
-              </p>
-              <div className="pt-2 flex flex-wrap gap-2 text-[11px] font-mono text-muted-foreground">
-                <span className="px-2 py-0.5 rounded bg-surface-raised border border-border">PDF (.pdf)</span>
-                <span className="px-2 py-0.5 rounded bg-surface-raised border border-border">Word (.docx)</span>
-                <span className="px-2 py-0.5 rounded bg-surface-raised border border-border">Markdown (.md)</span>
-                <span className="px-2 py-0.5 rounded bg-surface-raised border border-border">Web URLs</span>
-              </div>
-            </div>
-          </Card>
-
-          {/* Step 2 */}
-          <Card className="step-card p-6 sm:p-8 bg-surface border-border flex flex-col md:flex-row gap-6 items-start">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center font-display font-extrabold text-lg shrink-0">
-              2
-            </div>
-            <div className="space-y-2 flex-1">
-              <div className="flex items-center gap-2">
-                <MessageSquareQuote className="w-4 h-4 text-indigo-500" />
-                <h3 className="font-display font-bold text-lg sm:text-xl text-foreground">
-                  Ask, Learn, or Get Quizzed
-                </h3>
-              </div>
-              <p className="font-serif text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Choose your mode: <strong>Chat</strong> for direct factual synthesis, <strong>Learn</strong> for step-by-step Socratic guidance with textbook photos, or <strong>Quiz</strong> for active recall with instant grading. The AI responds referencing only the sources you have active.
-              </p>
-              <div className="pt-2 flex flex-wrap gap-2 text-[11px] font-mono text-muted-foreground">
-                <span className="px-2 py-0.5 rounded bg-surface-raised border border-border">Verifiable Citations [1]</span>
-                <span className="px-2 py-0.5 rounded bg-surface-raised border border-border">Absence-of-Information Rule</span>
-              </div>
-            </div>
-          </Card>
-
-          {/* Step 3 */}
-          <Card className="step-card p-6 sm:p-8 bg-surface border-border flex flex-col md:flex-row gap-6 items-start">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-display font-extrabold text-lg shrink-0">
-              3
-            </div>
-            <div className="space-y-2 flex-1">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-emerald-500" />
-                <h3 className="font-display font-bold text-lg sm:text-xl text-foreground">
-                  Study with Studio Synthesizers
-                </h3>
-              </div>
-              <p className="font-serif text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Transform your sources into comprehensive study guides, spaced recall flashcards, interactive mind maps, or listen to a 2-host audio podcast overview between Alex and Jordan on your commute.
-              </p>
-              <div className="pt-2 flex flex-wrap gap-2 text-[11px] font-mono text-muted-foreground">
-                <span className="px-2 py-0.5 rounded bg-surface-raised border border-border">Voice Overview</span>
-                <span className="px-2 py-0.5 rounded bg-surface-raised border border-border">Flashcards Deck</span>
-                <span className="px-2 py-0.5 rounded bg-surface-raised border border-border">Curriculum Guide</span>
-              </div>
-            </div>
-          </Card>
-        </div>
-      </section>
-
-      {/* UNDER THE HOOD EXPLANATION */}
-      <section className="space-y-8 border-t border-border/60 pt-12">
-        <div className="space-y-3">
-          <Badge variant="neutral">Retrieval-Augmented Generation</Badge>
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
-            Under the Hood: Plain Language
-          </h2>
-          <p className="font-serif text-sm sm:text-base text-muted-foreground leading-relaxed">
-            How does Learning Partner prevent hallucinations? Here is the exact technical pipeline in plain terms:
+          <p className="font-serif text-sm text-muted-foreground">
+            How Learning Partner turns your raw notes into verified knowledge in 3 easy steps.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-5 rounded-2xl bg-surface border border-border space-y-3">
-            <div className="w-8 h-8 rounded-lg bg-brand-500/10 text-brand-500 flex items-center justify-center">
-              <Database className="w-4 h-4" />
-            </div>
-            <h4 className="font-display font-bold text-base text-foreground">
-              1. Passage Splitting (Chunking)
-            </h4>
-            <p className="font-serif text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Long documents are split into logical passages of roughly 800 tokens. A 100-token overlap between passages ensures that concepts spanning a sentence boundary are never severed.
-            </p>
-          </div>
+        <div className="space-y-5">
+          {/* Step 1 */}
+          <motion.div {...cardItemVariants}>
+            <Card className="p-6 sm:p-8 bg-surface/80 border-border flex flex-col md:flex-row gap-6 items-start hover:border-brand-500/40 transition-colors">
+              <div className="w-12 h-12 rounded-2xl bg-brand-500/10 text-brand-400 flex items-center justify-center font-display font-extrabold text-lg shrink-0">
+                1
+              </div>
+              <div className="space-y-2 flex-1">
+                <div className="flex items-center gap-2">
+                  <UploadCloud className="w-5 h-5 text-brand-400" />
+                  <h3 className="font-display font-bold text-lg sm:text-xl text-foreground">
+                    Upload Your Study Materials
+                  </h3>
+                </div>
+                <p className="font-serif text-sm text-muted-foreground leading-relaxed">
+                  Drop in your lecture slides, class notes, textbook PDFs, Word documents, or web links. Learning Partner cleans the text, removes confusing layout clutter, and organizes everything into easy-to-search passages.
+                </p>
+                <div className="pt-2 flex flex-wrap gap-2 text-xs font-mono text-muted-foreground">
+                  <span className="px-2.5 py-1 rounded-lg bg-surface-raised border border-border">PDFs (.pdf)</span>
+                  <span className="px-2.5 py-1 rounded-lg bg-surface-raised border border-border">Word (.docx)</span>
+                  <span className="px-2.5 py-1 rounded-lg bg-surface-raised border border-border">Markdown (.md)</span>
+                  <span className="px-2.5 py-1 rounded-lg bg-surface-raised border border-border">Web Articles</span>
+                </div>
+              </div>
+            </Card>
+          </motion.div>
 
-          <div className="p-5 rounded-2xl bg-surface border border-border space-y-3">
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
-              <Search className="w-4 h-4" />
-            </div>
-            <h4 className="font-display font-bold text-base text-foreground">
-              2. Dual Index Retrieval
-            </h4>
-            <p className="font-serif text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              When you ask a question, our server performs both a full-text database search (for exact formulas and names) and a semantic vector search (for conceptual meaning), returning only the top relevant excerpts.
-            </p>
-          </div>
+          {/* Step 2 */}
+          <motion.div {...cardItemVariants}>
+            <Card className="p-6 sm:p-8 bg-surface/80 border-border flex flex-col md:flex-row gap-6 items-start hover:border-brand-500/40 transition-colors">
+              <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center font-display font-extrabold text-lg shrink-0">
+                2
+              </div>
+              <div className="space-y-2 flex-1">
+                <div className="flex items-center gap-2">
+                  <MessageSquareQuote className="w-5 h-5 text-indigo-400" />
+                  <h3 className="font-display font-bold text-lg sm:text-xl text-foreground">
+                    Ask, Learn, or Practice
+                  </h3>
+                </div>
+                <p className="font-serif text-sm text-muted-foreground leading-relaxed">
+                  Choose how you want to learn: <strong>Chat</strong> for straight answers with clickable page citations, <strong>Learn</strong> for patient step-by-step guidance (you can even snap a photo of a textbook problem!), or <strong>Quiz</strong> for interactive practice questions with instant scoring.
+                </p>
+                <div className="pt-2 flex flex-wrap gap-2 text-xs font-mono text-muted-foreground">
+                  <span className="px-2.5 py-1 rounded-lg bg-surface-raised border border-border">Clickable Citations [1]</span>
+                  <span className="px-2.5 py-1 rounded-lg bg-surface-raised border border-border">Photo Uploads</span>
+                  <span className="px-2.5 py-1 rounded-lg bg-surface-raised border border-border">Zero Guesswork</span>
+                </div>
+              </div>
+            </Card>
+          </motion.div>
 
-          <div className="p-5 rounded-2xl bg-surface border border-border space-y-3">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
-              <Sliders className="w-4 h-4" />
-            </div>
-            <h4 className="font-display font-bold text-base text-foreground">
-              3. Strict Prompt Grounding
-            </h4>
-            <p className="font-serif text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              The retrieved excerpts are passed to the AI model alongside strict system instructions: &ldquo;Answer strictly using these provided excerpts. If the information is not present, state that you cannot find it.&rdquo;
-            </p>
-          </div>
+          {/* Step 3 */}
+          <motion.div {...cardItemVariants}>
+            <Card className="p-6 sm:p-8 bg-surface/80 border-border flex flex-col md:flex-row gap-6 items-start hover:border-brand-500/40 transition-colors">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-display font-extrabold text-lg shrink-0">
+                3
+              </div>
+              <div className="space-y-2 flex-1">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-emerald-400" />
+                  <h3 className="font-display font-bold text-lg sm:text-xl text-foreground">
+                    Generate Podcasts &amp; Study Tools
+                  </h3>
+                </div>
+                <p className="font-serif text-sm text-muted-foreground leading-relaxed">
+                  Turn your documents into structured study guides, digital flashcards, visual mind maps, or listen to a 2-host audio podcast between Alex and Jordan while walking or commuting.
+                </p>
+                <div className="pt-2 flex flex-wrap gap-2 text-xs font-mono text-muted-foreground">
+                  <span className="px-2.5 py-1 rounded-lg bg-surface-raised border border-border">Alex &amp; Jordan Podcasts</span>
+                  <span className="px-2.5 py-1 rounded-lg bg-surface-raised border border-border">Flippable Flashcards</span>
+                  <span className="px-2.5 py-1 rounded-lg bg-surface-raised border border-border">Study Guides</span>
+                </div>
+              </div>
+            </Card>
+          </motion.div>
+        </div>
+      </motion.section>
 
-          <div className="p-5 rounded-2xl bg-surface border border-border space-y-3">
-            <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center">
-              <FileText className="w-4 h-4" />
+      {/* UNDER THE HOOD EXPLANATION */}
+      <motion.section {...sectionVariants} className="space-y-8">
+        <div className="space-y-2">
+          <Badge variant="neutral">Under The Hood</Badge>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
+            How It Works in Plain English
+          </h2>
+          <p className="font-serif text-sm sm:text-base text-muted-foreground leading-relaxed">
+            How does Learning Partner prevent hallucinations? Here is the exact process explained simply:
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <motion.div {...cardItemVariants} className="p-6 rounded-2xl bg-surface/80 border border-border space-y-3">
+            <div className="w-9 h-9 rounded-xl bg-brand-500/10 text-brand-400 flex items-center justify-center">
+              <Database className="w-5 h-5" />
             </div>
             <h4 className="font-display font-bold text-base text-foreground">
-              4. Bracketed Citation Extraction
+              1. Organizing the Passages
             </h4>
-            <p className="font-serif text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              As the AI streams its answer, our citation parser detects bracketed citations like [1] or [1, 2] and links them directly to the underlying chunk ID, title, and page number for interactive inspection.
+            <p className="font-serif text-sm text-muted-foreground leading-relaxed">
+              When you upload a long textbook or 80-page slide deck, we divide it into bite-sized paragraphs. A little bit of text overlaps between sections so ideas in the middle of a sentence never get lost.
             </p>
-          </div>
+          </motion.div>
+
+          <motion.div {...cardItemVariants} className="p-6 rounded-2xl bg-surface/80 border border-border space-y-3">
+            <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+              <Search className="w-5 h-5" />
+            </div>
+            <h4 className="font-display font-bold text-base text-foreground">
+              2. Smart Search for Exact Answers
+            </h4>
+            <p className="font-serif text-sm text-muted-foreground leading-relaxed">
+              When you ask a question, the search engine looks for both exact matching words (like specific names or formulas) and the overall meaning of your question to pick the most relevant passages.
+            </p>
+          </motion.div>
+
+          <motion.div {...cardItemVariants} className="p-6 rounded-2xl bg-surface/80 border border-border space-y-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+              <Sliders className="w-5 h-5" />
+            </div>
+            <h4 className="font-display font-bold text-base text-foreground">
+              3. Strict Rule: Truth Only
+            </h4>
+            <p className="font-serif text-sm text-muted-foreground leading-relaxed">
+              The AI gets very strict instructions: &ldquo;Only answer using these exact passages from the user&apos;s files. If the answer is not mentioned, say so clearly.&rdquo; This stops it from guessing or inventing fake facts.
+            </p>
+          </motion.div>
+
+          <motion.div {...cardItemVariants} className="p-6 rounded-2xl bg-surface/80 border border-border space-y-3">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+              <FileText className="w-5 h-5" />
+            </div>
+            <h4 className="font-display font-bold text-base text-foreground">
+              4. Clickable Number Badges
+            </h4>
+            <p className="font-serif text-sm text-muted-foreground leading-relaxed">
+              As the answer streams onto your screen, little tags like <span className="text-brand-400 font-mono font-bold">[1]</span> or <span className="text-brand-400 font-mono font-bold">[2]</span> appear. Clicking one instantly displays the exact document, page number, and sentence used.
+            </p>
+          </motion.div>
         </div>
 
         {/* Honest Accuracy Disclaimer */}
-        <div className="p-5 rounded-2xl bg-amber-500/5 border border-amber-500/20 text-xs font-serif space-y-2">
-          <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-display font-bold">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            Honest Disclosure on AI Accuracy
+        <motion.div {...cardItemVariants} className="p-6 rounded-2xl bg-amber-500/5 border border-amber-500/20 text-xs sm:text-sm font-sans space-y-2">
+          <div className="flex items-center gap-2 text-amber-400 font-display font-bold">
+            <AlertCircle className="w-5 h-5 shrink-0" />
+            An Honest Note on AI Accuracy
           </div>
           <p className="text-muted-foreground leading-relaxed">
-            While grounded retrieval dramatically reduces falsehoods, large language models can still misinterpret mathematical notation, misread scientific nuance, or omit crucial caveats. Learning Partner is an educational study tool designed to accelerate your review—not a substitute for verifying primary sources. Always check citations before exams or clinical work.
+            While grounded citations prevent chatbots from inventing random answers, AI models can occasionally misinterpret tricky math formulas or miss subtle nuances. Learning Partner is designed to speed up your study and review, but you should always double-check important claims before major exams or professional certifications!
           </p>
-        </div>
-      </section>
+        </motion.div>
+      </motion.section>
 
       {/* CTA */}
-      <section className="text-center py-6 border-t border-border space-y-4">
-        <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
-          Ready to try it on your own documents?
+      <motion.section {...sectionVariants} className="text-center py-8 sm:py-12 space-y-5">
+        <h2 className="font-display text-2xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+          Ready to try it on your own notes?
         </h2>
-        <div className="flex items-center justify-center gap-3">
+        <p className="font-serif text-sm sm:text-base text-muted-foreground max-w-xl mx-auto">
+          Create your first notebook in seconds. Upload your study files and see verified citations in action.
+        </p>
+        <div className="flex items-center justify-center gap-3 pt-2">
           {isLoggedIn ? (
             <Link href="/app">
               <Button variant="primary" size="lg">
@@ -223,8 +223,7 @@ export function HowItWorksClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             </Link>
           )}
         </div>
-      </section>
+      </motion.section>
     </div>
   );
 }
-

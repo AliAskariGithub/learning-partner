@@ -19,6 +19,9 @@ import {
 } from 'lucide-react';
 import { MarketingHeader } from '@/components/layout/MarketingHeader';
 import { MarketingFooter } from '@/components/layout/MarketingFooter';
+import { BentoSection } from '@/components/landing/BentoSection';
+import { TestimonialsSection } from '@/components/landing/TestimonialsSection';
+import { HeroVideoPreview } from '@/components/landing/HeroVideoPreview';
 
 const FAQ_ITEMS = [
   {
@@ -83,7 +86,7 @@ export function LandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans overflow-x-hidden relative">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans overflow-x-clip relative">
       {/* ── Subtle Background Architectural Grid & Spotlight ── */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800c_1px,transparent_1px),linear-gradient(to_bottom,#8080800c_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none -z-20" />
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-6xl h-[600px] bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(139,92,246,0.15),transparent)] pointer-events-none -z-10" />
@@ -110,7 +113,7 @@ export function LandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           className="font-display text-3xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-foreground max-w-4xl leading-[1.12] sm:leading-[1.08]"
         >
           Study smarter with an AI that{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 via-brand-500 to-indigo-400">
+          <span className="text-brand-400">
             answers only from your sources
           </span>
           .
@@ -166,178 +169,19 @@ export function LandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           )}
         </motion.div>
 
-        {/* Interactive Hero Card Preview */}
+        {/* Interactive Hero Video Walkthrough Preview (Zero YouTube UI, Continuous Loop with Voice Toggle) */}
         <motion.div
           initial={{ opacity: 0, y: 35, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.75, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-8 sm:mt-14 w-full max-w-4xl"
+          className="mt-8 sm:mt-14 w-full max-w-4xl lg:max-w-5xl"
         >
-          <Card className="p-4 sm:p-6 md:p-8 bg-surface-raised/50 backdrop-blur-md border-border text-left shadow-2xl relative overflow-hidden transition-all duration-300 hover:border-brand-500/30">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-4 border-b border-border">
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <div className="w-2.5 h-2.5 rounded-full bg-error/60" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-warning/60" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-success/60" />
-                </div>
-                <span className="ml-1 text-[11px] sm:text-xs font-mono text-muted-foreground truncate">
-                  Notebook: Distributed Systems &amp; Consensus.pdf
-                </span>
-              </div>
-              <Badge variant="brand" className="self-start sm:self-auto shrink-0 text-[10px] sm:text-xs px-2.5 py-1">
-                Grounded Chat with Citations
-              </Badge>
-            </div>
-
-            <div className="mt-4 sm:mt-6 space-y-3 sm:space-y-4">
-              <div className="flex items-start gap-2.5 sm:gap-3">
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-surface border border-border flex items-center justify-center font-display text-[11px] sm:text-xs font-bold shrink-0 mt-0.5">
-                  Q
-                </div>
-                <div className="text-xs sm:text-sm font-serif text-foreground/90 bg-surface p-3 sm:p-3.5 rounded-xl border border-border leading-snug sm:leading-normal">
-                  How does the Raft consensus algorithm handle split votes during election?
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2.5 sm:gap-3">
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-brand-600 flex items-center justify-center text-white shrink-0 shadow-md shadow-brand-600/30 font-bold text-[11px] sm:text-xs mt-0.5">
-                  AI
-                </div>
-                <div className="text-xs sm:text-sm font-serif text-foreground bg-surface-raised p-3 sm:p-4 rounded-xl border border-brand-500/20 leading-relaxed">
-                  When a split vote occurs, election timeouts are randomized across candidate nodes{' '}
-                  <span className="citation-chip cursor-pointer inline-block my-0.5 hover:scale-105 transition-transform">
-                    [1] Ongaro &amp; Ousterhout §5.2
-                  </span>
-                  . This ensures that one candidate times out before the others, initiates a new
-                  election term, and receives the quorum vote before another split can occur{' '}
-                  <span className="citation-chip cursor-pointer inline-block my-0.5 hover:scale-105 transition-transform">
-                    [2] Raft Paper Fig. 4
-                  </span>
-                  .
-                </div>
-              </div>
-            </div>
-          </Card>
+          <HeroVideoPreview videoId="sf7d_-CGLaw" />
         </motion.div>
       </section>
 
-      {/* Product Story Section (Smooth On-Scroll Stagger) */}
-      <section className="py-14 sm:py-24 px-4 sm:px-6 max-w-5xl mx-auto w-full relative z-10 border-t border-border">
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center mb-8 sm:mb-12"
-        >
-          <Badge variant="brand" className="mb-3">
-            Product Story
-          </Badge>
-          <h2 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-            From Raw Sources to Synthesized Mastery
-          </h2>
-          <p className="mt-2 text-muted-foreground font-serif text-xs sm:text-sm">
-            Watch how Learning Partner grounds knowledge and produces rich interactive studio outputs.
-          </p>
-        </motion.div>
-
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6"
-        >
-          {/* Step 1 Mockup */}
-          <motion.div variants={cardVariants}>
-            <Card className="story-card p-4 sm:p-6 bg-surface-raised border-border flex flex-col justify-between hover:border-brand-500/40 hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-lg h-full">
-              <div>
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-950 border border-brand-700/60 flex items-center justify-center text-brand-300 font-display font-bold mb-3 sm:mb-4 text-sm sm:text-base">
-                  1
-                </div>
-                <h3 className="font-display font-bold text-sm sm:text-base text-foreground mb-1.5 flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-brand-400" />
-                  Upload Sources
-                </h3>
-                <p className="text-xs text-muted-foreground font-serif leading-relaxed mb-4">
-                  Ingest lecture PDFs, DOCX slides, web articles, and personal markdown notes.
-                </p>
-              </div>
-              <div className="space-y-1.5 p-3 rounded-xl bg-surface border border-border text-[11px] font-mono text-muted-foreground">
-                <div className="flex items-center justify-between">
-                  <span>Lecture-04.pdf</span>
-                  <span className="text-emerald-400">Ready</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span>MIT-Notes.docx</span>
-                  <span className="text-emerald-400">Ready</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span>arxiv.org/abs/...</span>
-                  <span className="text-emerald-400">Ready</span>
-                </div>
-              </div>
-            </Card>
-          </motion.div>
-
-          {/* Step 2 Mockup */}
-          <motion.div variants={cardVariants}>
-            <Card className="story-card p-4 sm:p-6 bg-surface-raised border-brand-500/40 flex flex-col justify-between shadow-xl hover:border-brand-500/60 hover:-translate-y-1 transition-all duration-300 h-full">
-              <div>
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white font-display font-bold mb-3 sm:mb-4 shadow-md text-sm sm:text-base">
-                  2
-                </div>
-                <h3 className="font-display font-bold text-sm sm:text-base text-foreground mb-1.5 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-brand-400" />
-                  Grounded Chat &amp; Citations
-                </h3>
-                <p className="text-xs text-muted-foreground font-serif leading-relaxed mb-4">
-                  Ask anything. Every response cites exact passages with zero hallucinated fluff.
-                </p>
-              </div>
-              <div className="p-3 rounded-xl bg-surface border border-border text-xs font-serif leading-snug">
-                <p className="text-foreground">
-                  &quot;The primary invariant is that raft log entries are committed strictly in sequential order [1]...&quot;
-                </p>
-                <span className="inline-block mt-2 text-[10px] font-mono text-brand-400 bg-brand-950/40 px-2 py-0.5 rounded border border-brand-500/30">
-                  [1] Section 3.2 Page 14
-                </span>
-              </div>
-            </Card>
-          </motion.div>
-
-          {/* Step 3 Mockup */}
-          <motion.div variants={cardVariants}>
-            <Card className="story-card p-4 sm:p-6 bg-surface-raised border-border flex flex-col justify-between hover:border-brand-500/40 hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-lg h-full">
-              <div>
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-purple-950 border border-purple-700/60 flex items-center justify-center text-purple-300 font-display font-bold mb-3 sm:mb-4 text-sm sm:text-base">
-                  3
-                </div>
-                <h3 className="font-display font-bold text-sm sm:text-base text-foreground mb-1.5 flex items-center gap-2">
-                  <Headphones className="w-4 h-4 text-purple-400" />
-                  Studio &amp; Voice Overviews
-                </h3>
-                <p className="text-xs text-muted-foreground font-serif leading-relaxed mb-4">
-                  Synthesize quizzes, flip flashcards, mind maps, and 2-host audio podcasts.
-                </p>
-              </div>
-              <div className="p-3 rounded-xl bg-surface border border-border flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
-                  <Volume2 className="w-4 h-4 text-purple-400" />
-                  <div>
-                    <p className="font-display font-semibold text-foreground">Deep Dive Audio</p>
-                    <p className="text-[10px] text-muted-foreground font-mono">Alex &amp; Jordan · 4:18</p>
-                  </div>
-                </div>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-display font-medium">
-                  Ready
-                </span>
-              </div>
-            </Card>
-          </motion.div>
-        </motion.div>
-      </section>
+      {/* Interactive Bento Showcase Section */}
+      <BentoSection />
 
       {/* "Bring Your Own Key" Architecture Section (Smooth On-Scroll Stagger) */}
       <section
@@ -429,6 +273,9 @@ export function LandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           </motion.div>
         </div>
       </section>
+
+      {/* Testimonials Section: Continuous Smooth Bottom-to-Top Cards & Feedback Form Popover */}
+      <TestimonialsSection />
 
       {/* Frequently Asked Questions (FAQ) Section with Staggered Scroll & Smooth Accordion */}
       <section

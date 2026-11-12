@@ -10,3 +10,5 @@ export * from './tabs';
 export * from './toast';
 export * from './collapsible';
 export * from './DirectionalHover';
+export * from './avatar';
+export * from './carousel';

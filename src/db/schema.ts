@@ -9,6 +9,7 @@ import {
   customType,
   index,
   jsonb,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
 // Custom tsvector type for full-text search
@@ -34,6 +35,9 @@ export const profiles = pgTable('profiles', {
   avatarUrl: text('avatar_url'),
   customInstructions: text('custom_instructions'),
   preferredLanguage: text('preferred_language').default('en'),
+  preferredTtsModel: text('preferred_tts_model'),
+  preferredEmbeddingModel: text('preferred_embedding_model'),
+  preferredBackgroundModel: text('preferred_background_model'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
@@ -185,6 +189,14 @@ export const connections = pgTable(
     modelCapabilityOverrides: jsonb('model_capability_overrides').$type<Record<string, Record<string, boolean>>>(),
     lastError: text('last_error'),
     lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+    keyTier: text('key_tier', {
+      enum: ['free', 'paid', 'unknown'],
+    })
+      .default('unknown')
+      .notNull(),
+    keyTierReason: text('key_tier_reason'),
+    lastFetchedAt: timestamp('last_fetched_at', { withTimezone: true }),
+    lastFetchError: text('last_fetch_error'),
     isDefault: boolean('is_default').default(false).notNull(),
     autoFallback: boolean('auto_fallback').default(false).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
@@ -194,6 +206,108 @@ export const connections = pgTable(
     index('connections_user_id_idx').on(table.userId),
     index('connections_provider_idx').on(table.provider),
     index('connections_status_idx').on(table.status),
+  ]
+);
+
+// Phase 8: Connection Models Catalog & Per-User Model Selection
+export type ModelPurpose =
+  | 'chat'
+  | 'embedding'
+  | 'speech_tts'
+  | 'transcription'
+  | 'image_generation'
+  | 'moderation'
+  | 'other';
+
+export type ModelTier = 'free' | 'paid' | 'unknown';
+export type ModelAvailability = 'listed' | 'removed_by_provider';
+export type ModelVerificationStatus =
+  | 'untested'
+  | 'working'
+  | 'rate_limited'
+  | 'not_available'
+  | 'error';
+
+export interface ModelPricingJson {
+  inputPer1M: number | null;
+  outputPer1M: number | null;
+  currency?: string;
+  note?: string;
+}
+
+export interface ModelCapabilitiesJson {
+  text: boolean;
+  vision: boolean;
+  audio_input: boolean;
+  audio_output: boolean;
+  structured_output: boolean;
+  tool_use: boolean;
+  reasoning: boolean;
+  streaming: boolean;
+}
+
+export interface ModelFlagsJson {
+  preview: boolean;
+  experimental: boolean;
+  deprecated: boolean;
+  router: boolean;
+  recommended?: boolean;
+  tierHint?: 'free' | 'paid' | null;
+  tierHintNote?: string | null;
+}
+
+export const connectionModels = pgTable(
+  'connection_models',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    connectionId: uuid('connection_id')
+      .notNull()
+      .references(() => connections.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    modelId: text('model_id').notNull(),
+    displayName: text('display_name').notNull(),
+    family: text('family').default('other').notNull(),
+    purpose: text('purpose', {
+      enum: ['chat', 'embedding', 'speech_tts', 'transcription', 'image_generation', 'moderation', 'other'],
+    })
+      .default('chat')
+      .notNull(),
+    tier: text('tier', {
+      enum: ['free', 'paid', 'unknown'],
+    })
+      .default('unknown')
+      .notNull(),
+    pricing: jsonb('pricing').$type<ModelPricingJson | null>(),
+    contextWindow: integer('context_window'),
+    maxOutputTokens: integer('max_output_tokens'),
+    capabilities: jsonb('capabilities').$type<ModelCapabilitiesJson>().notNull(),
+    flags: jsonb('flags').$type<ModelFlagsJson>().notNull(),
+    availability: text('availability', {
+      enum: ['listed', 'removed_by_provider'],
+    })
+      .default('listed')
+      .notNull(),
+    verification: text('verification', {
+      enum: ['untested', 'working', 'rate_limited', 'not_available', 'error'],
+    })
+      .default('untested')
+      .notNull(),
+    verificationDetail: text('verification_detail'),
+    lastVerifiedAt: timestamp('last_verified_at', { withTimezone: true }),
+    selected: boolean('selected').default(false).notNull(),
+    pinned: boolean('pinned').default(false).notNull(),
+    sortOrder: integer('sort_order').default(0).notNull(),
+    firstSeenAt: timestamp('first_seen_at', { withTimezone: true }).defaultNow().notNull(),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('connection_models_conn_model_uidx').on(table.connectionId, table.modelId),
+    index('connection_models_user_id_idx').on(table.userId),
+    index('connection_models_connection_id_idx').on(table.connectionId),
+    index('connection_models_selected_idx').on(table.selected),
+    index('connection_models_purpose_idx').on(table.purpose),
   ]
 );
 
@@ -480,6 +594,9 @@ export type NewApiKey = typeof apiKeys.$inferInsert;
 
 export type Connection = typeof connections.$inferSelect;
 export type NewConnection = typeof connections.$inferInsert;
+
+export type ConnectionModel = typeof connectionModels.$inferSelect;
+export type NewConnectionModel = typeof connectionModels.$inferInsert;
 
 export type Conversation = typeof conversations.$inferSelect;
 export type NewConversation = typeof conversations.$inferInsert;

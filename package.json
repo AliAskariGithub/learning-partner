@@ -9,7 +9,7 @@
     "lint": "eslint",
     "check:placeholders": "node scripts/check-placeholders.mjs",
     "check:links": "node scripts/check-internal-links.mjs",
-    "test": "node --test --env-file=.env.local --import tsx scripts/tests/critical-paths.test.mjs scripts/tests/phase6.test.mjs scripts/tests/pdf-ingestion.test.mjs scripts/tests/phase7-forms.test.mjs"
+    "test": "node --test --env-file=.env.local --import tsx scripts/tests/critical-paths.test.mjs scripts/tests/phase6.test.mjs scripts/tests/pdf-ingestion.test.mjs scripts/tests/phase7-forms.test.mjs scripts/tests/phase8-models.test.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.90",
@@ -21,6 +21,7 @@
     "@neon/env": "^1.6.5",
     "@neondatabase/auth": "^0.6.0-beta",
     "@neondatabase/serverless": "^1.2.0",
+    "@tanstack/react-virtual": "^3.14.32",
     "@vercel/blob": "^2.8.2",
     "ai": "^7.0.155",
     "cheerio": "^1.2.0",

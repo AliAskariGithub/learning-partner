@@ -22,6 +22,8 @@ import { MarketingFooter } from '@/components/layout/MarketingFooter';
 import { BentoSection } from '@/components/landing/BentoSection';
 import { TestimonialsSection } from '@/components/landing/TestimonialsSection';
 import { HeroVideoPreview } from '@/components/landing/HeroVideoPreview';
+import MagicRings from '@/components/landing/MagicRings';
+import { useTheme } from '@/components/theme-provider';
 
 const FAQ_ITEMS = [
   {
@@ -84,6 +86,7 @@ const checkItemVariants = {
 
 export function LandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const { theme } = useTheme();
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans overflow-x-clip relative">
@@ -95,7 +98,32 @@ export function LandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
       <MarketingHeader isLoggedIn={isLoggedIn} />
 
       {/* Hero Section */}
-      <section className="pt-10 sm:pt-20 pb-12 sm:pb-16 px-4 sm:px-6 max-w-5xl mx-auto w-full text-center flex flex-col items-center relative z-10">
+      <section className="relative pt-10 sm:pt-20 pb-12 sm:pb-16 px-4 sm:px-6 w-full text-center flex flex-col items-center z-10 overflow-hidden">
+        {/* MagicRings Ambient Background (light opacity so hero content stays in focus) */}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-[560px] sm:h-[680px] -z-10"
+          style={{
+            maskImage: 'radial-gradient(ellipse 85% 75% at 50% 42%, black 40%, transparent 100%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 85% 75% at 50% 42%, black 40%, transparent 100%)',
+          }}
+        >
+          <MagicRings
+            color="#A855F7"
+            colorTwo="#6366F1"
+            motion="pulse"
+            ringCount={6}
+            speed={0.85}
+            lineThickness={1.8}
+            glow={0.75}
+            opacity={0.35}
+            hoverScale={1.15}
+            clickBurst={true}
+            followMouse
+            theme={theme === 'light' ? 'light' : 'dark'}
+          />
+        </div>
+
+        <div className="max-w-5xl mx-auto w-full flex flex-col items-center relative z-10">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -178,6 +206,7 @@ export function LandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
         >
           <HeroVideoPreview videoId="sf7d_-CGLaw" />
         </motion.div>
+        </div>
       </section>
 
       {/* Interactive Bento Showcase Section */}

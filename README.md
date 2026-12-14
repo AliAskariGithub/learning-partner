@@ -29,6 +29,14 @@
   - **Server Mode**: Connects via public HTTPS tunnel with comprehensive SSRF protection (DNS resolution, RFC 1918 & cloud metadata subnet blocking, redirect re-checks, 15s timeout, 5MB limit).
   - **Browser Mode**: Zero-trust key isolation for local machines (`http://localhost:20128/v1`). Gateway keys are stored strictly in client-side **IndexedDB** and never sent to our servers.
 
+### 2b. Configuring models (Phase 8)
+- **Fetch all models**: Open **Configure models** from the input-bar model dropdown (or from AI Connections in Settings) to fetch every model a connection can list across OpenRouter, Google Gemini, Anthropic, OpenAI, Groq, ChatGPT Plan, OmniRoute, and custom OpenAI-compatible endpoints.
+- **Key-tier aware filtering**: Free-tier keys hide paid models behind an opt-in toggle (`Show paid models (not usable with this key)`). Paid keys display Free and Paid badges together.
+- **Virtualized Model Manager**: Search by model id or name, filter by purpose (`Chat`, `Embeddings`, `Voice (TTS)`, `Transcription`, `Other`), tier, verification status, or capabilities, and bulk-select or shift-click range select.
+- **Opt-in budgeted testing**: Run single-row `Test` or `Test selected` (capped at 10 models, low concurrency, automatic pause on repeated 429 rate limits; disabled in bulk for OpenRouter and ChatGPT plan connections).
+- **Safe refetch & merge**: Refetching updates metadata and marks removed models as `No longer listed` while preserving your selections, pins, and recent verification results.
+- **Purpose-based pickers**: Selected `speech_tts`, `embedding`, and `chat` models populate the Voice dialog TTS picker, Embeddings setting (with re-indexing note), and Background model picker.
+
 ### 3. Privacy-First Cookies & Consent
 - **Zero Third-Party Trackers**: No advertising pixels or invasive behavioral telemetry.
 - **Global Privacy Control (GPC)**: Automatically honors `Sec-GPC` / `navigator.globalPrivacyControl` signals by defaulting all non-essential cookies to disabled.

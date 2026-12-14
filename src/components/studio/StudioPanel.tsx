@@ -146,7 +146,7 @@ export function StudioPanel({
       desc: t('voice_desc'),
       icon: <Mic className="w-5 h-5 text-purple-400" />,
       badge: t('badge_audio_overview'),
-      capability: 'audioOutput' as const,
+      capability: 'text' as const,
     },
     {
       id: 'quiz' as const,

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { X } from 'lucide-react';
@@ -24,6 +25,12 @@ export function Dialog({
   className,
   hideCloseButton = false,
 }: DialogProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onOpenChange(false);
@@ -38,10 +45,12 @@ export function Dialog({
     };
   }, [open, onOpenChange]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 md:p-6">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -58,7 +67,7 @@ export function Dialog({
             transition={{ duration: 0.22, ease: 'easeOut' }}
             data-lenis-prevent
             className={cn(
-              'relative z-50 w-full max-w-lg rounded-2xl sm:rounded-3xl border border-border bg-surface p-4 sm:p-6 text-foreground shadow-2xl max-h-[92dvh] sm:max-h-[88vh] overflow-y-auto',
+              'relative z-[101] w-full max-w-lg rounded-2xl sm:rounded-3xl border border-border bg-surface p-4 sm:p-6 text-foreground shadow-2xl max-h-[92dvh] sm:max-h-[88vh] overflow-y-auto',
               className
             )}
           >
@@ -85,6 +94,7 @@ export function Dialog({
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

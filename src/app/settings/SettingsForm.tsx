@@ -48,6 +48,8 @@ import {
   Cookie,
 } from 'lucide-react';
 import { ConnectAiDialog } from '@/components/ai/ConnectAiDialog';
+import { ConfigureModelsDialog } from '@/components/ai/ConfigureModelsDialog';
+import { SafeConnectionModel } from '@/lib/models/types';
 import {
   getUserConnections,
   disconnectConnection,
@@ -118,8 +120,17 @@ export function SettingsForm({
 
   // AI Connections State
   const [manageKeysOpen, setManageKeysOpen] = useState(false);
+  const [configureModelsOpen, setConfigureModelsOpen] = useState(false);
+  const [configureConnId, setConfigureConnId] = useState<string | null>(null);
+  const [configureAutoFetch, setConfigureAutoFetch] = useState(false);
   const [connectionsList, setConnectionsList] = useState<SafeConnection[]>([]);
+  const [selectedModelsList, setSelectedModelsList] = useState<SafeConnectionModel[]>([]);
   const [testingConnId, setTestingConnId] = useState<string | null>(null);
+
+  // Purpose-based model preferences
+  const [preferredTtsModel, setPreferredTtsModel] = useState(profile.preferredTtsModel || '');
+  const [preferredEmbeddingModel, setPreferredEmbeddingModel] = useState(profile.preferredEmbeddingModel || '');
+  const [preferredBackgroundModel, setPreferredBackgroundModel] = useState(profile.preferredBackgroundModel || '');
 
   // Consent Hook for Cookie Management
   const { consent, updateConsent, withdrawConsent, isGpc } = useConsent();
@@ -132,6 +143,7 @@ export function SettingsForm({
 
   useEffect(() => {
     loadUserConnections();
+    loadSelectedModels();
     const savedVoicePref = localStorage.getItem('lp_voice_provider') as any;
     if (savedVoicePref) setVoiceProviderPreference(savedVoicePref);
 
@@ -156,6 +168,38 @@ export function SettingsForm({
       }
     }
   }, []);
+
+  const loadSelectedModels = async () => {
+    try {
+      const res = await fetch('/api/models?selectedOnly=true');
+      if (res.ok) {
+        const data = await res.json();
+        setSelectedModelsList(data.models || []);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleSavePurposePreferences = async (field: 'preferredTtsModel' | 'preferredEmbeddingModel' | 'preferredBackgroundModel', value: string) => {
+    const fd = new FormData();
+    fd.set(field, value);
+    await updateProfileSettings(fd);
+    toast({ title: 'Model preference saved', variant: 'success' });
+  };
+
+  const handleOpenConfigureModels = (connId: string | null, autoFetch = false) => {
+    setConfigureConnId(connId);
+    setConfigureAutoFetch(autoFetch);
+    setConfigureModelsOpen(true);
+  };
+
+  const ttsSelectedModels = selectedModelsList.filter((m) => m.purpose === 'speech_tts');
+  const embeddingSelectedModels = selectedModelsList.filter((m) => m.purpose === 'embedding');
+  const chatSelectedModels = selectedModelsList.filter((m) => m.purpose === 'chat');
+  const defaultCheapestChat =
+    chatSelectedModels.find((m) => m.tier === 'free') ||
+    [...chatSelectedModels].sort((a, b) => (a.pricing?.inputPer1M ?? 999) - (b.pricing?.inputPer1M ?? 999))[0];
 
   const loadUserConnections = async () => {
     try {
@@ -543,16 +587,30 @@ export function SettingsForm({
                     Unified AI connection architecture. Primary Gemini &amp; ChatGPT Plan usage, plus secondary providers.
                   </CardDescription>
                 </div>
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  onClick={() => setManageKeysOpen(true)}
-                  className="text-xs shrink-0 inline-flex items-center justify-center gap-1.5 w-full sm:w-auto"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Connect AI
-                </Button>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  {connectionsList.length > 0 && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => handleOpenConfigureModels(connectionsList[0]?.id || null, false)}
+                      className="text-xs shrink-0 inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial"
+                    >
+                      <Sliders className="w-3.5 h-3.5" />
+                      Configure models
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onClick={() => setManageKeysOpen(true)}
+                    className="text-xs shrink-0 inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Connect AI
+                  </Button>
+                </div>
               </div>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -702,8 +760,17 @@ export function SettingsForm({
                               )}
                             </div>
 
-                            {/* Actions: Test, Set Default, Disconnect */}
+                            {/* Actions: Fetch Models, Test, Set Default, Disconnect */}
                             <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-start sm:justify-end">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleOpenConfigureModels(c.id, true)}
+                                className="text-[11px] h-7 px-2.5 border border-[#333333] text-brand-400 hover:border-brand-500"
+                              >
+                                Fetch all models
+                              </Button>
                               <Button
                                 type="button"
                                 variant="ghost"
@@ -803,6 +870,102 @@ export function SettingsForm({
                     })}
                   </div>
                 )}
+              </div>
+
+              {/* Phase 8: Purpose-Based Model Pickers */}
+              <div className="pt-4 border-t border-border space-y-4">
+                <div>
+                  <h4 className="font-display font-bold text-xs text-foreground">
+                    Purpose-Based Model Pickers
+                  </h4>
+                  <p className="text-[11px] text-muted-foreground font-serif mt-0.5">
+                    Assign specific selected models for voice synthesis, source embeddings, and background memory/title tasks.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {/* Voice (TTS) Model Picker */}
+                  <div className="p-3.5 rounded-2xl border border-border bg-surface-raised/40 space-y-2">
+                    <label className="block font-display font-semibold text-xs text-foreground">
+                      Voice (TTS) Model
+                    </label>
+                    <select
+                      aria-label="Voice TTS Model"
+                      value={preferredTtsModel}
+                      onChange={(e) => {
+                        setPreferredTtsModel(e.target.value);
+                        handleSavePurposePreferences('preferredTtsModel', e.target.value);
+                      }}
+                      className="w-full h-9 rounded-xl border border-border bg-surface px-2.5 text-xs text-foreground"
+                    >
+                      <option value="">Provider default</option>
+                      {ttsSelectedModels.map((m) => (
+                        <option key={m.id} value={m.modelId}>
+                          {m.displayName} ({m.modelId})
+                        </option>
+                      ))}
+                    </select>
+                    <p className="text-[11px] text-muted-foreground">
+                      {ttsSelectedModels.length > 0
+                        ? `${ttsSelectedModels.length} selected speech_tts model(s)`
+                        : 'Select speech_tts models in Configure models to pick one here.'}
+                    </p>
+                  </div>
+
+                  {/* Embeddings Model Picker */}
+                  <div className="p-3.5 rounded-2xl border border-border bg-surface-raised/40 space-y-2">
+                    <label className="block font-display font-semibold text-xs text-foreground">
+                      Embeddings Model
+                    </label>
+                    <select
+                      aria-label="Embeddings Model"
+                      value={preferredEmbeddingModel}
+                      onChange={(e) => {
+                        setPreferredEmbeddingModel(e.target.value);
+                        handleSavePurposePreferences('preferredEmbeddingModel', e.target.value);
+                      }}
+                      className="w-full h-9 rounded-xl border border-border bg-surface px-2.5 text-xs text-foreground"
+                    >
+                      <option value="">Provider default</option>
+                      {embeddingSelectedModels.map((m) => (
+                        <option key={m.id} value={m.modelId}>
+                          {m.displayName} ({m.modelId})
+                        </option>
+                      ))}
+                    </select>
+                    <p className="text-[11px] text-amber-400">
+                      Note: Changing the embedding model requires re-indexing your notebook sources.
+                    </p>
+                  </div>
+
+                  {/* Background Model (Memory & Titles) */}
+                  <div className="p-3.5 rounded-2xl border border-border bg-surface-raised/40 space-y-2">
+                    <label className="block font-display font-semibold text-xs text-foreground">
+                      Background Model (Memory &amp; Titles)
+                    </label>
+                    <select
+                      aria-label="Background Model"
+                      value={preferredBackgroundModel}
+                      onChange={(e) => {
+                        setPreferredBackgroundModel(e.target.value);
+                        handleSavePurposePreferences('preferredBackgroundModel', e.target.value);
+                      }}
+                      className="w-full h-9 rounded-xl border border-border bg-surface px-2.5 text-xs text-foreground"
+                    >
+                      <option value="">
+                        Auto (Cheapest / Free{defaultCheapestChat ? `: ${defaultCheapestChat.displayName}` : ''})
+                      </option>
+                      {chatSelectedModels.map((m) => (
+                        <option key={m.id} value={m.modelId}>
+                          {m.displayName} {m.tier === 'free' ? '(Free)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="text-[11px] text-muted-foreground">
+                      Defaults to the cheapest or free selected chat model.
+                    </p>
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -1130,11 +1293,27 @@ export function SettingsForm({
         onOpenChange={setManageKeysOpen}
         onConnected={() => {
           loadUserConnections();
+          loadSelectedModels();
           router.refresh();
         }}
         onKeysUpdated={() => {
           loadUserConnections();
+          loadSelectedModels();
           router.refresh();
+        }}
+      />
+
+      {/* Configure Models Dialog */}
+      <ConfigureModelsDialog
+        open={configureModelsOpen}
+        onOpenChange={setConfigureModelsOpen}
+        connections={connectionsList}
+        initialConnectionId={configureConnId}
+        autoFetchOnOpen={configureAutoFetch}
+        onOpenConnectionSettings={() => setManageKeysOpen(true)}
+        onModelsConfirmed={() => {
+          loadUserConnections();
+          loadSelectedModels();
         }}
       />
     </form>

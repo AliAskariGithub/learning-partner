@@ -100,6 +100,10 @@ export interface SafeConnection {
   customModels?: string[];
   lastError?: string | null;
   lastUsedAt?: string | null;
+  keyTier?: 'free' | 'paid' | 'unknown';
+  keyTierReason?: string | null;
+  lastFetchedAt?: string | null;
+  lastFetchError?: string | null;
   isDefault: boolean;
   autoFallback: boolean;
   createdAt: string;

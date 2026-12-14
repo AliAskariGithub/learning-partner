@@ -13,7 +13,7 @@ import {
 import { STORAGE_LIMITS } from '@/config/limits';
 import { filterSecrets, estimateTokens } from '@/lib/ai/context';
 import { generateObject } from 'ai';
-import { createProviderModel } from '@/lib/ai/factory';
+import { createProviderModel, toAiProviderId } from '@/lib/ai/factory';
 import { getCredentialsForRequest } from '@/lib/connections/resolver';
 import { getModelDefinition, PROVIDER_REGISTRY } from '@/lib/ai/providers';
 import { z } from 'zod';
@@ -186,7 +186,7 @@ export async function consolidateNotebookMemory(params: {
 
       const modelDef = getModelDefinition(candidate);
       const aiModel = createProviderModel({
-        provider: modelDef.provider,
+        provider: toAiProviderId(creds.provider),
         apiKey: creds.apiKey,
         modelId: modelDef.id,
         customBaseUrl: creds.customBaseUrl,

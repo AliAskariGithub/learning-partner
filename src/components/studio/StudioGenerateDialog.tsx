@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Button, Input, Dialog, Tooltip } from '@/components/ui';
+import { SafeConnectionModel } from '@/lib/models/types';
 import { useToast } from '@/components/ui/toast';
 import { Source } from '@/db/schema';
 import { SafeApiKey } from '@/app/app/api-key-actions';
@@ -67,14 +68,12 @@ export function StudioGenerateDialog({
 }: StudioGenerateDialogProps) {
   const { toast } = useToast();
 
-  // Model capability check
+  // Model capability check: Voice only needs text generation for script writing (TTS uses the selected Voice/TTS provider)
   const selectedModelDef = getModelDefinition(selectedModelId);
-  const requiredCapability: 'audioOutput' | 'structuredOutput' | 'text' =
-    type === 'voice'
-      ? 'audioOutput'
-      : type === 'quiz' || type === 'flashcards' || type === 'mind_map'
-        ? 'structuredOutput'
-        : 'text';
+  const requiredCapability: 'structuredOutput' | 'text' =
+    type === 'quiz' || type === 'flashcards' || type === 'mind_map'
+      ? 'structuredOutput'
+      : 'text';
   const isModelSupported = Boolean(selectedModelDef.capabilities[requiredCapability]);
 
   // Source selection state (default to all enabled ready sources)
@@ -112,6 +111,25 @@ export function StudioGenerateDialog({
   const availableVoices = getVoicesForProvider(voiceProvider);
   const [speaker1Voice, setSpeaker1Voice] = useState(availableVoices[0]?.id || 'Puck');
   const [speaker2Voice, setSpeaker2Voice] = useState(availableVoices[1]?.id || 'Kore');
+
+  // Phase 8: Selected speech_tts models from Configure Models
+  const [selectedTtsModels, setSelectedTtsModels] = useState<SafeConnectionModel[]>([]);
+  const [ttsModelId, setTtsModelId] = useState<string>('');
+
+  useEffect(() => {
+    if (isOpen && type === 'voice') {
+      fetch('/api/models?selectedOnly=true&purpose=speech_tts')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          const list: SafeConnectionModel[] = data?.models || [];
+          setSelectedTtsModels(list);
+          if (list.length > 0 && !ttsModelId) {
+            setTtsModelId(list[0].modelId);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [isOpen, type]);
 
   // Preview state & audio element reference
   const [playingPreview, setPlayingPreview] = useState<string | null>(null);
@@ -234,6 +252,7 @@ export function StudioGenerateDialog({
         voiceStyle,
         voiceFormat,
         voiceProvider,
+        ttsModelId: ttsModelId || undefined,
         speaker1Voice,
         speaker2Voice,
       },
@@ -554,6 +573,25 @@ export function StudioGenerateDialog({
           {/* Voice-Specific Options */}
           {type === 'voice' && (
             <div className="space-y-4 p-4 rounded-2xl bg-zinc-50 border border-zinc-200 dark:bg-[#141414] dark:border-[#303030]">
+              {selectedTtsModels.length > 0 && (
+                <div>
+                  <label className="block text-[11px] font-display font-bold uppercase tracking-wider text-zinc-500 dark:text-[#9a9a94] mb-1.5">
+                    Text-to-Speech Model
+                  </label>
+                  <select
+                    aria-label="Text-to-Speech Model"
+                    value={ttsModelId}
+                    onChange={(e) => setTtsModelId(e.target.value)}
+                    className="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-xs font-display text-zinc-900 focus:outline-none focus:border-brand-500 dark:bg-[#1f1f1f] dark:border-[#383838] dark:text-[#f4f4f2]"
+                  >
+                    {selectedTtsModels.map((m) => (
+                      <option key={m.id} value={m.modelId}>
+                        {m.displayName} ({m.modelId})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-display font-bold uppercase tracking-wider text-zinc-500 dark:text-[#9a9a94] mb-1.5">

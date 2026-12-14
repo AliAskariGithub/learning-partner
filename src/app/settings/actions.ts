@@ -50,6 +50,21 @@ export async function updateProfileSettings(formData: FormData) {
     updateData.avatarUrl = rawAvatar ? rawAvatar.trim() : null;
   }
 
+  if (formData.has('preferredTtsModel')) {
+    const raw = formData.get('preferredTtsModel') as string;
+    updateData.preferredTtsModel = raw ? raw.trim() : null;
+  }
+
+  if (formData.has('preferredEmbeddingModel')) {
+    const raw = formData.get('preferredEmbeddingModel') as string;
+    updateData.preferredEmbeddingModel = raw ? raw.trim() : null;
+  }
+
+  if (formData.has('preferredBackgroundModel')) {
+    const raw = formData.get('preferredBackgroundModel') as string;
+    updateData.preferredBackgroundModel = raw ? raw.trim() : null;
+  }
+
   await db
     .update(profiles)
     .set(updateData)

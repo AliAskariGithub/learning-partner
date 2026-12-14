@@ -12,6 +12,17 @@ export interface CreateModelParams {
   customBaseUrl?: string | null;
 }
 
+export function toAiProviderId(provider: string): ProviderId {
+  const p = provider.toLowerCase();
+  if (p === 'gemini') return 'google';
+  if (p === 'chatgpt') return 'openai';
+  if (p === 'omniroute') return 'custom';
+  if (p === 'openai' || p === 'anthropic' || p === 'google' || p === 'openrouter' || p === 'groq' || p === 'custom') {
+    return p;
+  }
+  return 'custom';
+}
+
 /**
  * Creates an AI SDK LanguageModel instance using the user's decrypted key.
  */
@@ -47,7 +58,7 @@ export function createProviderModel(params: CreateModelParams): LanguageModel {
         baseURL: 'https://openrouter.ai/api/v1',
         apiKey,
       });
-      return openrouter(modelId);
+      return openrouter.chat(modelId);
     }
     case 'custom': {
       const baseURL = customBaseUrl?.trim() || 'http://localhost:11434/v1';
@@ -56,7 +67,7 @@ export function createProviderModel(params: CreateModelParams): LanguageModel {
         baseURL,
         apiKey: apiKey || 'not-needed',
       });
-      return custom(modelId);
+      return custom.chat(modelId);
     }
     default:
       throw new Error(`Unsupported provider: ${provider}`);

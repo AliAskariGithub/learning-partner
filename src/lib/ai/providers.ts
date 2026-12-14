@@ -403,26 +403,65 @@ export function getVoicesForProvider(provider: ProviderId | 'web_speech'): TtsVo
   return TTS_VOICE_CATALOG[provider] || TTS_VOICE_CATALOG.google;
 }
 
+const dynamicModelCatalog = new Map<string, ModelDefinition>();
+
 /**
- * Finds capability metadata for any model ID, falling back to a safe default.
+ * Registers fetched connection_models capabilities in memory so getModelDefinition()
+ * and useModelCapabilities() reflect the real capabilities of user-fetched models.
  */
-export function getModelDefinition(modelId: string): ModelDefinition {
+export function registerDynamicModelCapabilities(
+  models: Array<{
+    modelId: string;
+    displayName: string;
+    contextWindow?: number | null;
+    capabilities?: {
+      text?: boolean;
+      vision?: boolean;
+      audio_input?: boolean;
+      audio_output?: boolean;
+      structured_output?: boolean;
+      tool_use?: boolean;
+    };
+  }>
+) {
+  for (const m of models) {
+    if (!m?.modelId) continue;
+    const inferred = inferStaticModelDefinition(m.modelId);
+    dynamicModelCatalog.set(m.modelId, {
+      id: m.modelId,
+      name: m.displayName || m.modelId,
+      provider: inferred.provider,
+      capabilities: {
+        text: m.capabilities?.text ?? true,
+        vision: m.capabilities?.vision ?? inferred.capabilities.vision,
+        audioInput: m.capabilities?.audio_input ?? inferred.capabilities.audioInput,
+        audioOutput:
+          m.capabilities?.audio_output ??
+          m.capabilities?.audio_input ??
+          inferred.capabilities.audioOutput,
+        structuredOutput: m.capabilities?.structured_output ?? inferred.capabilities.structuredOutput,
+        toolUse: m.capabilities?.tool_use ?? inferred.capabilities.toolUse,
+        embeddings: inferred.capabilities.embeddings,
+        contextWindow: m.contextWindow ?? inferred.capabilities.contextWindow,
+      },
+    });
+  }
+}
+
+function inferStaticModelDefinition(modelId: string): ModelDefinition {
   const found = MODEL_CATALOG.find((m) => m.id === modelId);
   if (found) return found;
 
-  // Infer provider from prefix if possible
+  // Infer provider from prefix / OpenRouter slash pattern
   let provider: ProviderId = 'custom';
-  if (modelId.startsWith('gemini')) provider = 'google';
-  else if (modelId.startsWith('claude')) provider = 'anthropic';
-  else if (modelId.startsWith('gpt') || modelId.startsWith('o1') || modelId.startsWith('o3')) provider = 'openai';
-  else if (
-    modelId.startsWith('deepseek/') ||
-    modelId.startsWith('meta-llama/') ||
-    modelId.startsWith('mistralai/') ||
-    modelId.startsWith('qwen/') ||
-    modelId.startsWith('openrouter/')
-  ) {
+  if (modelId.includes('/')) {
     provider = 'openrouter';
+  } else if (modelId.startsWith('gemini')) {
+    provider = 'google';
+  } else if (modelId.startsWith('claude')) {
+    provider = 'anthropic';
+  } else if (modelId.startsWith('gpt') || modelId.startsWith('o1') || modelId.startsWith('o3') || modelId.startsWith('o4')) {
+    provider = 'openai';
   } else {
     provider = 'custom';
   }
@@ -435,15 +474,24 @@ export function getModelDefinition(modelId: string): ModelDefinition {
     provider,
     capabilities: {
       text: true,
-      vision: modelId.includes('vision') || modelId.includes('4o') || modelId.includes('gemini'),
-      audioInput: modelId.includes('4o') || modelId.includes('gemini'),
-      audioOutput: isGeminiOrOpenAi,
+      vision: modelId.includes('vision') || modelId.includes('4o') || modelId.includes('gemini') || modelId.includes('omni'),
+      audioInput: modelId.includes('4o') || modelId.includes('gemini') || modelId.includes('omni'),
+      audioOutput: isGeminiOrOpenAi || modelId.includes('omni'),
       structuredOutput: true,
       toolUse: true,
       embeddings: false,
       contextWindow: 32768,
     },
   };
+}
+
+/**
+ * Finds capability metadata for any model ID, checking dynamic fetched models first.
+ */
+export function getModelDefinition(modelId: string): ModelDefinition {
+  const dynamic = dynamicModelCatalog.get(modelId);
+  if (dynamic) return dynamic;
+  return inferStaticModelDefinition(modelId);
 }
 
 

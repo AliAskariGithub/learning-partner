@@ -1,6 +1,6 @@
 import { and, desc, eq, or } from 'drizzle-orm';
 import { db } from '@/db';
-import { connections, Connection, apiKeys } from '@/db/schema';
+import { connections, Connection, apiKeys, connectionModels } from '@/db/schema';
 import { ProviderId, ResolvedCredentials } from './types';
 import { getConnectionProvider } from './registry';
 import { decryptApiKey, encryptApiKey } from '@/lib/crypto';
@@ -57,6 +57,20 @@ export async function getCredentialsForRequest(
   });
 
   let conn = modelSpecificConn || null;
+
+  // A2. Check Phase 8 connection_models table for an explicitly selected/listed model owned by this user
+  if (!conn && userConns.length > 0) {
+    const [matchedModelRow] = await db
+      .select()
+      .from(connectionModels)
+      .where(and(eq(connectionModels.userId, userId), eq(connectionModels.modelId, modelId)))
+      .orderBy(desc(connectionModels.selected), desc(connectionModels.pinned))
+      .limit(1);
+
+    if (matchedModelRow) {
+      conn = userConns.find((c) => c.id === matchedModelRow.connectionId) || null;
+    }
+  }
 
   const modelDef = getModelDefinition(modelId);
   const targetProvider = normalizeProviderId(modelDef.provider);

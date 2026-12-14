@@ -40,6 +40,7 @@ import {
 } from '@/app/app/connection-actions';
 import { SafeConnection, ProviderId, CallMode } from '@/lib/connections/types';
 import { saveBrowserKey, diagnoseLocalEndpoint, LocalDiagnosticResult } from '@/lib/connections/browser-store';
+import { ConfigureModelsDialog } from '@/components/ai/ConfigureModelsDialog';
 import { useToast } from '@/components/ui/toast';
 
 interface ConnectAiDialogProps {
@@ -92,6 +93,11 @@ export function ConnectAiDialog({
   // Browser Mode Diagnostic State
   const [diagnosticTesting, setDiagnosticTesting] = useState(false);
   const [diagnosticResult, setDiagnosticResult] = useState<LocalDiagnosticResult | null>(null);
+
+  // Post-save "Fetch all models" prompt state
+  const [justSavedConn, setJustSavedConn] = useState<SafeConnection | null>(null);
+  const [configureModelsOpen, setConfigureModelsOpen] = useState(false);
+  const [configureModelsConnId, setConfigureModelsConnId] = useState<string | null>(null);
 
   // Feature Flag: ChatGPT Plan Usage
   const isChatGPTPlanEnabled =
@@ -160,9 +166,9 @@ export function ConnectAiDialog({
         if (onConnected) onConnected(res.connection);
         if (onKeysUpdated) onKeysUpdated(res.connection);
         if (onModelSelected) onModelSelected('gemini-3.8-flash');
-
-        // Automatically close the dialog immediately
-        onOpenChange(false);
+        if (res.connection) {
+          setJustSavedConn(res.connection);
+        }
       }
     } catch (err: any) {
       setGeminiFeedback({ success: false, message: err.message || 'An unexpected error occurred.' });
@@ -321,7 +327,11 @@ export function ConnectAiDialog({
           if (onKeysUpdated) onKeysUpdated(res.connection);
           if (onModelSelected) onModelSelected(chosenModel);
 
-          onOpenChange(false);
+          if (res.connection) {
+            setJustSavedConn(res.connection);
+          } else {
+            onOpenChange(false);
+          }
         } else {
           setSecondaryFeedback({ success: false, message: res.error || 'Failed to validate connection.' });
         }
@@ -1083,6 +1093,16 @@ export function ConnectAiDialog({
                     </span>
                     <button
                       type="button"
+                      onClick={() => {
+                        setConfigureModelsConnId(c.id);
+                        setConfigureModelsOpen(true);
+                      }}
+                      className="px-2 py-0.5 rounded-lg text-[10px] font-display font-medium border border-border hover:border-brand-500/40 text-brand-400 hover:bg-brand-500/10 transition cursor-pointer"
+                    >
+                      Configure models
+                    </button>
+                    <button
+                      type="button"
                       onClick={async () => {
                         await disconnectConnection(c.id);
                         loadConnections();
@@ -1098,7 +1118,60 @@ export function ConnectAiDialog({
             </div>
           </div>
         )}
+
+        {/* Post-Save "Fetch all models" Prompt */}
+        {justSavedConn && (
+          <div className="p-3.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <p className="text-xs font-display font-bold text-emerald-300">
+                {justSavedConn.accountLabel} saved &amp; verified!
+              </p>
+              <p className="text-[11px] text-emerald-200/80">
+                Fetch all models now to choose which ones appear in your model dropdown.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setJustSavedConn(null);
+                  onOpenChange(false);
+                }}
+                className="text-xs"
+              >
+                Later
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="primary"
+                onClick={() => {
+                  setConfigureModelsConnId(justSavedConn.id);
+                  setConfigureModelsOpen(true);
+                  setJustSavedConn(null);
+                }}
+                className="text-xs gap-1.5"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                Fetch all models
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
+
+      <ConfigureModelsDialog
+        open={configureModelsOpen}
+        onOpenChange={setConfigureModelsOpen}
+        connections={connections}
+        initialConnectionId={configureModelsConnId}
+        autoFetchOnOpen={true}
+        onModelsConfirmed={() => {
+          if (onKeysUpdated) onKeysUpdated();
+        }}
+      />
     </Dialog>
   );
 }

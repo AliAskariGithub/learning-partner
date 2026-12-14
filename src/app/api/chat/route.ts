@@ -16,7 +16,7 @@ import { getSession } from '@/lib/auth/session';
 import { checkRateLimit } from '@/lib/ratelimit';
 import { getModelDefinition, PROVIDER_REGISTRY } from '@/lib/ai/providers';
 import { getCredentialsForRequest } from '@/lib/connections/resolver';
-import { createProviderModel } from '@/lib/ai/factory';
+import { createProviderModel, toAiProviderId } from '@/lib/ai/factory';
 import { retrieveNotebookContext, backfillChunkEmbeddings } from '@/lib/rag/retrieval';
 import { ChatMode } from '@/lib/ai/prompts';
 import { assembleContext } from '@/lib/ai/context';
@@ -377,7 +377,7 @@ export async function POST(req: NextRequest) {
           for (const qModelId of candidateQuizModels) {
             try {
               const quizAiModel = createProviderModel({
-                provider: creds.provider === 'custom' ? 'custom' : modelDef.provider,
+                provider: toAiProviderId(creds.provider),
                 apiKey: creds.apiKey,
                 modelId: qModelId,
                 customBaseUrl: creds.customBaseUrl,
@@ -490,7 +490,7 @@ export async function POST(req: NextRequest) {
         ];
 
         const aiModel = createProviderModel({
-          provider: creds.provider === 'custom' ? 'custom' : modelDef.provider,
+          provider: toAiProviderId(creds.provider),
           apiKey: creds.apiKey,
           modelId: modelDef.id,
           customBaseUrl: creds.customBaseUrl,

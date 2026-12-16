@@ -20,6 +20,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { BrandMark } from '@/components/ui/BrandLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { siteConfig } from '@/config/site';
 
@@ -206,11 +207,10 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
     <>
       <header
         ref={navContainerRef}
-        className={`sticky top-0 z-[70] w-full border-b border-border transition-colors ${
-          solutionsOpen
-            ? 'bg-[#191919] dark:bg-[#191919] [data-theme=light]:bg-white'
-            : 'bg-surface/95 backdrop-blur-md'
-        }`}
+        className={`sticky top-0 z-[70] w-full border-b border-border transition-colors ${solutionsOpen
+          ? 'bg-[#191919] dark:bg-[#191919] [data-theme=light]:bg-white'
+          : 'bg-surface/95 backdrop-blur-md'
+          }`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* ── Left: Logo & Desktop Navigation ── */}
@@ -230,9 +230,7 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
               className="flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-lg cursor-pointer shrink-0"
               title={`${siteConfig.name} — Return to home`}
             >
-              <div className="w-8 h-8 rounded-xl bg-brand-600 flex items-center justify-center font-display font-extrabold text-white text-xs shadow-md shadow-brand-600/30 shrink-0 group-hover:scale-105 transition-transform">
-                LP
-              </div>
+              <BrandMark className="w-8 h-8 rounded-xl shadow-md shadow-brand-600/30 group-hover:scale-105 transition-transform" />
               <span className="font-display font-bold text-base sm:text-lg text-foreground tracking-tight whitespace-nowrap group-hover:text-brand-400 transition-colors">
                 {siteConfig.name}
               </span>
@@ -249,11 +247,10 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
                   setHoveredNav('features');
                   handleSolutionsClose(true);
                 }}
-                className={`relative rounded-xl px-3 py-1.5 font-medium transition-colors ${
-                  pathname === '/features'
-                    ? !hoveredNav ? 'bg-brand-500/10 text-brand-400' : 'text-brand-400'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className={`relative rounded-xl px-3 py-1.5 font-medium transition-colors ${pathname === '/features'
+                  ? !hoveredNav ? 'bg-brand-500/10 text-brand-400' : 'text-brand-400'
+                  : 'text-muted-foreground hover:text-foreground'
+                  }`}
               >
                 {hoveredNav === 'features' && (
                   <motion.div
@@ -273,11 +270,10 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
                   setHoveredNav('how-it-works');
                   handleSolutionsClose(true);
                 }}
-                className={`relative rounded-xl px-3 py-1.5 font-medium transition-colors ${
-                  pathname === '/how-it-works'
-                    ? !hoveredNav ? 'bg-brand-500/10 text-brand-400' : 'text-brand-400'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className={`relative rounded-xl px-3 py-1.5 font-medium transition-colors ${pathname === '/how-it-works'
+                  ? !hoveredNav ? 'bg-brand-500/10 text-brand-400' : 'text-brand-400'
+                  : 'text-muted-foreground hover:text-foreground'
+                  }`}
               >
                 {hoveredNav === 'how-it-works' && (
                   <motion.div
@@ -309,11 +305,10 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
                   }}
                   aria-expanded={solutionsOpen}
                   aria-haspopup="true"
-                  className={`relative flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-medium transition-all duration-200 cursor-pointer ${
-                    solutionsOpen || pathname.startsWith('/use-cases')
-                      ? 'text-brand-400'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`relative flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-medium transition-all duration-200 cursor-pointer ${solutionsOpen || pathname.startsWith('/use-cases')
+                    ? 'text-brand-400'
+                    : 'text-muted-foreground hover:text-foreground'
+                    }`}
                 >
                   {hoveredNav === 'solutions' && (
                     <motion.div
@@ -326,9 +321,8 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
                   )}
                   <span className="relative z-10">Solutions</span>
                   <ChevronDown
-                    className={`relative z-10 w-3.5 h-3.5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                      solutionsOpen ? 'rotate-180 text-brand-400' : 'text-muted-foreground'
-                    }`}
+                    className={`relative z-10 w-3.5 h-3.5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${solutionsOpen ? 'rotate-180 text-brand-400' : 'text-muted-foreground'
+                      }`}
                   />
                 </button>
                 {/* Invisible hover bridge to eliminate gap between trigger button and menu border */}
@@ -341,11 +335,10 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
                   setHoveredNav('pricing');
                   handleSolutionsClose(true);
                 }}
-                className={`relative rounded-xl px-3 py-1.5 font-medium transition-colors ${
-                  pathname === '/pricing'
-                    ? !hoveredNav ? 'bg-brand-500/10 text-brand-400' : 'text-brand-400'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className={`relative rounded-xl px-3 py-1.5 font-medium transition-colors ${pathname === '/pricing'
+                  ? !hoveredNav ? 'bg-brand-500/10 text-brand-400' : 'text-brand-400'
+                  : 'text-muted-foreground hover:text-foreground'
+                  }`}
               >
                 {hoveredNav === 'pricing' && (
                   <motion.div
@@ -365,11 +358,10 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
                   setHoveredNav('connect-ai');
                   handleSolutionsClose(true);
                 }}
-                className={`relative flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-medium transition-colors ${
-                  pathname === '/connect-ai'
-                    ? !hoveredNav ? 'bg-brand-500/10 text-brand-400' : 'text-brand-400'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className={`relative flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-medium transition-colors ${pathname === '/connect-ai'
+                  ? !hoveredNav ? 'bg-brand-500/10 text-brand-400' : 'text-brand-400'
+                  : 'text-muted-foreground hover:text-foreground'
+                  }`}
               >
                 {hoveredNav === 'connect-ai' && (
                   <motion.div
@@ -469,7 +461,7 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
                   <h4 className="mb-1 text-sm font-bold font-display text-foreground">
                     Grounded Study Studio
                   </h4>
-                  <p className="mb-4 text-xs font-sans leading-relaxed text-muted-foreground">
+                  <p className="mb-4 text-xs font-serif leading-relaxed text-muted-foreground">
                     Grounded AI study partner that answers strictly from your uploaded sources with verifiable citation chips.
                   </p>
                   <div className="flex flex-wrap gap-2 mt-auto">
@@ -508,28 +500,28 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
                   <Link
                     href="/use-cases"
                     onClick={() => handleSolutionsClose(true)}
-                    className="text-xs sm:text-sm font-sans text-muted-foreground hover:text-foreground transition-colors"
+                    className="text-xs sm:text-sm font-serif text-muted-foreground hover:text-foreground transition-colors"
                   >
                     Exam &amp; Board Prep
                   </Link>
                   <Link
                     href="/use-cases"
                     onClick={() => handleSolutionsClose(true)}
-                    className="text-xs sm:text-sm font-sans text-muted-foreground hover:text-foreground transition-colors"
+                    className="text-xs sm:text-sm font-serif text-muted-foreground hover:text-foreground transition-colors"
                   >
                     Homework &amp; STEM Problems
                   </Link>
                   <Link
                     href="/use-cases"
                     onClick={() => handleSolutionsClose(true)}
-                    className="text-xs sm:text-sm font-sans text-muted-foreground hover:text-foreground transition-colors"
+                    className="text-xs sm:text-sm font-serif text-muted-foreground hover:text-foreground transition-colors"
                   >
                     Commute Voice Podcasts
                   </Link>
                   <Link
                     href="/use-cases"
                     onClick={() => handleSolutionsClose(true)}
-                    className="text-xs sm:text-sm font-sans text-muted-foreground hover:text-foreground transition-colors"
+                    className="text-xs sm:text-sm font-serif text-muted-foreground hover:text-foreground transition-colors"
                   >
                     Research &amp; Literature Review
                   </Link>
@@ -543,35 +535,35 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
                   <Link
                     href="/help"
                     onClick={() => handleSolutionsClose(true)}
-                    className="text-xs sm:text-sm font-sans text-muted-foreground hover:text-foreground transition-colors"
+                    className="text-xs sm:text-sm font-serif text-muted-foreground hover:text-foreground transition-colors"
                   >
                     Help Center &amp; Documentation
                   </Link>
                   <Link
                     href="/security"
                     onClick={() => handleSolutionsClose(true)}
-                    className="text-xs sm:text-sm font-sans text-muted-foreground hover:text-foreground transition-colors"
+                    className="text-xs sm:text-sm font-serif text-muted-foreground hover:text-foreground transition-colors"
                   >
                     Security &amp; Encryption
                   </Link>
                   <Link
                     href="/faq"
                     onClick={() => handleSolutionsClose(true)}
-                    className="text-xs sm:text-sm font-sans text-muted-foreground hover:text-foreground transition-colors"
+                    className="text-xs sm:text-sm font-serif text-muted-foreground hover:text-foreground transition-colors"
                   >
                     Frequently Asked Questions
                   </Link>
                   <Link
                     href="/connect-ai"
                     onClick={() => handleSolutionsClose(true)}
-                    className="text-xs sm:text-sm font-sans text-muted-foreground hover:text-foreground transition-colors"
+                    className="text-xs sm:text-sm font-serif text-muted-foreground hover:text-foreground transition-colors"
                   >
                     Connect Your AI Guide
                   </Link>
                   <Link
                     href="/about"
                     onClick={() => handleSolutionsClose(true)}
-                    className="text-xs sm:text-sm font-sans text-muted-foreground hover:text-foreground transition-colors"
+                    className="text-xs sm:text-sm font-serif text-muted-foreground hover:text-foreground transition-colors"
                   >
                     About Learning Partner
                   </Link>
@@ -594,7 +586,7 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
                       <h5 className="mb-1.5 text-sm font-bold font-display text-foreground group-hover:text-brand-400 transition-colors">
                         Bring Your Own Keys
                       </h5>
-                      <p className="text-xs font-sans leading-relaxed text-muted-foreground">
+                      <p className="text-xs font-serif leading-relaxed text-muted-foreground">
                         Free tier with Google Gemini, OpenAI, Claude, or local models. Credentials stay encrypted with AES-256-GCM.
                       </p>
                     </div>
@@ -647,9 +639,7 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
                     className="flex items-center gap-2.5 group"
                     title={`${siteConfig.name} — Return to home`}
                   >
-                    <div className="w-8 h-8 rounded-xl bg-brand-600 flex items-center justify-center font-display font-extrabold text-white text-xs shadow-md shadow-brand-600/30 shrink-0">
-                      LP
-                    </div>
+                    <BrandMark className="w-8 h-8 rounded-xl shadow-md shadow-brand-600/30" />
                     <span className="font-display font-bold text-base sm:text-lg text-foreground tracking-tight whitespace-nowrap">
                       {siteConfig.name}
                     </span>
@@ -681,11 +671,10 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
                       <Link
                         href="/features"
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition-colors ${
-                          pathname === '/features'
-                            ? 'bg-brand-500/15 text-brand-400'
-                            : 'text-foreground hover:bg-surface-raised'
-                        }`}
+                        className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition-colors ${pathname === '/features'
+                          ? 'bg-brand-500/15 text-brand-400'
+                          : 'text-foreground hover:bg-surface-raised'
+                          }`}
                       >
                         <span className="flex items-center gap-3">
                           <Sparkles className="w-4 h-4 text-brand-400" />
@@ -699,11 +688,10 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
                       <Link
                         href="/how-it-works"
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition-colors ${
-                          pathname === '/how-it-works'
-                            ? 'bg-brand-500/15 text-brand-400'
-                            : 'text-foreground hover:bg-surface-raised'
-                        }`}
+                        className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition-colors ${pathname === '/how-it-works'
+                          ? 'bg-brand-500/15 text-brand-400'
+                          : 'text-foreground hover:bg-surface-raised'
+                          }`}
                       >
                         <span className="flex items-center gap-3">
                           <BookOpen className="w-4 h-4 text-indigo-400" />
@@ -725,9 +713,8 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
                           Solutions &amp; Use Cases
                         </span>
                         <ChevronDown
-                          className={`w-4 h-4 text-muted-foreground transition-transform duration-250 ease-out ${
-                            mobileSolutionsExpanded ? 'rotate-180 text-brand-400' : ''
-                          }`}
+                          className={`w-4 h-4 text-muted-foreground transition-transform duration-250 ease-out ${mobileSolutionsExpanded ? 'rotate-180 text-brand-400' : ''
+                            }`}
                         />
                       </button>
 
@@ -803,11 +790,10 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
                       <Link
                         href="/pricing"
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition-colors ${
-                          pathname === '/pricing'
-                            ? 'bg-brand-500/15 text-brand-400'
-                            : 'text-foreground hover:bg-surface-raised'
-                        }`}
+                        className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition-colors ${pathname === '/pricing'
+                          ? 'bg-brand-500/15 text-brand-400'
+                          : 'text-foreground hover:bg-surface-raised'
+                          }`}
                       >
                         <span className="flex items-center gap-3">
                           <ShieldCheck className="w-4 h-4 text-amber-400" />
@@ -823,11 +809,10 @@ export function MarketingHeader({ isLoggedIn = false }: { isLoggedIn?: boolean }
                       <Link
                         href="/connect-ai"
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition-colors ${
-                          pathname === '/connect-ai'
-                            ? 'bg-brand-500/15 text-brand-400'
-                            : 'text-foreground hover:bg-surface-raised'
-                        }`}
+                        className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold transition-colors ${pathname === '/connect-ai'
+                          ? 'bg-brand-500/15 text-brand-400'
+                          : 'text-foreground hover:bg-surface-raised'
+                          }`}
                       >
                         <span className="flex items-center gap-3">
                           <GraduationCap className="w-4 h-4 text-cyan-400" />

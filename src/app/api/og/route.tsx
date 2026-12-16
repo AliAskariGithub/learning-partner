@@ -30,23 +30,29 @@ export async function GET(req: NextRequest) {
           {/* Top Row: Logo & Badge */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-              <div
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 256 256"
+                width="56"
+                height="56"
                 style={{
-                  width: '56px',
-                  height: '56px',
-                  borderRadius: '16px',
-                  backgroundColor: '#6366f1',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#ffffff',
-                  fontSize: '24px',
-                  fontWeight: 900,
-                  boxShadow: '0 8px 24px rgba(99, 102, 241, 0.4)',
+                  borderRadius: '14px',
+                  boxShadow: '0 8px 24px rgba(124, 58, 237, 0.45)',
                 }}
               >
-                LP
-              </div>
+                <rect width="256" height="256" rx="57.6" fill="#7C3AED" />
+                <g transform="translate(30.34 30.34) scale(0.763)" fill="#ffffff">
+                  <path
+                    fill="#ffffff"
+                    d="M134 24.17V110H86V223.14A104 104 0 0 1 134 24.17Z"
+                  />
+                  <path
+                    fill="#ffffff"
+                    transform="rotate(180 128 128)"
+                    d="M134 24.17V110H86V223.14A104 104 0 0 1 134 24.17Z"
+                  />
+                </g>
+              </svg>
               <span style={{ fontSize: '28px', fontWeight: 800, color: '#f4f4f5', letterSpacing: '-0.5px' }}>
                 Learning Partner
               </span>

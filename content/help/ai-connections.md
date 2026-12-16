@@ -63,3 +63,13 @@ If you run local inference models using **Ollama**, **vLLM**, or **LocalAI**:
 2. Choose **Server Mode** (proxied through the application server with SSRF filtering) or **Browser Mode** (direct browser-to-server requests for local networks).
 3. Specify your model identifier.
 
+---
+
+## 6. Configuring Models & "Fetch all models"
+
+1. Open the model dropdown in the chat input bar and click **Configure models** (or click **Fetch all models** in **Settings → AI Connections**).
+2. Click **Fetch all models** to retrieve every model your connection can list, including key-tier detection (Free vs. Paid) and capabilities.
+3. Filter by purpose (`Chat`, `Embeddings`, `Voice (TTS)`, `Transcription`, `Other`), tier, status, or capabilities, and select only the models you want to appear in your dropdown.
+4. Use **Test** on a single model (or **Test selected** up to 10 models at a time) to verify access; pin favorites in the dropdown so they appear first.
+5. In **Settings → AI Connections → Purpose-Based Model Pickers**, assign your preferred `speech_tts` model, `embedding` model (note: changing embeddings requires re-indexing sources), and background `chat` model.
+

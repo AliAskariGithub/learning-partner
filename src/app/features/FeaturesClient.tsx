@@ -220,7 +220,7 @@ export function FeaturesClient({ isLoggedIn }: { isLoggedIn: boolean }) {
               <Badge variant="neutral" className="text-[10px]">Photo Uploads Ready</Badge>
             </div>
             <p className="font-sans text-sm text-muted-foreground leading-relaxed">
-              Instead of just handing you the final answer, the tutor acts like a patient teacher. It guides you step by step with helpful questions. You can even take a photo of a textbook problem or homework diagram using the paperclip button!
+              Instead of just handing you the final answer, the tutor acts like a patient teacher in distraction-free <strong>F11 full-screen focus mode</strong>. It guides you step by step with helpful questions, and you can attach a photo of a textbook problem or homework diagram using the paperclip button!
             </p>
             <div className="p-3 rounded-xl bg-surface-raised border border-border flex items-center justify-between text-xs font-sans text-muted-foreground">
               <span className="flex items-center gap-2">

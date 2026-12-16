@@ -220,6 +220,15 @@ export function ConnectAiClient({
             </p>
           </motion.div>
         </div>
+
+        <motion.div {...cardItemVariants} className="p-5 sm:p-6 rounded-2xl bg-brand-500/5 border border-brand-500/25 space-y-2">
+          <h3 className="font-display font-bold text-sm sm:text-base text-foreground">
+            Configure Models &amp; &ldquo;Fetch all models&rdquo;
+          </h3>
+          <p className="font-sans text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            Once connected, open <strong>Configure models</strong> from the model dropdown or Settings to fetch every model your key can access. Filter by Free vs. Paid tier, capability (Vision, Audio, Structured Output, Reasoning), or purpose (Chat, Embeddings, Voice TTS), run budgeted test probes, pin favorites, and choose exactly which models appear in your dropdown.
+          </p>
+        </motion.div>
       </motion.section>
 
       {/* 4. TROUBLESHOOTING COMMON CONNECTION ISSUES */}

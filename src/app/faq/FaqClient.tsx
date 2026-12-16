@@ -59,7 +59,7 @@ const FAQ_DATABASE: FaqItem[] = [
     topic: 'Study Modes',
     question: 'What is the difference between Chat, Learn, and Quiz modes?',
     answer:
-      'Chat mode provides fast, analytical answers with citation chips. Learn mode is an interactive Socratic tutor that guides you step-by-step and lets you attach photos of textbook problems. Quiz mode actively tests your memory with interactive multiple-choice questions, instant scoring, and explanations.',
+      'Chat mode (the default mode) provides fast, analytical answers with citation chips. Learn mode enters a distraction-free F11 full-screen focus view with an interactive Socratic tutor that guides you step-by-step and lets you attach photos of textbook problems. Quiz mode actively tests your memory with interactive multiple-choice questions, instant scoring, and explanations.',
   },
   {
     id: 'mod-2',
@@ -106,6 +106,14 @@ const FAQ_DATABASE: FaqItem[] = [
     question: 'What is the difference between Server Mode and Browser Mode for custom endpoints?',
     answer:
       'Server Mode proxies requests through our secure backend with SSRF filtering. Browser Mode connects directly from your web browser to local services (e.g. localhost:11434 with Ollama) for 100% offline or LAN study sessions.',
+  },
+
+  {
+    id: 'byok-4',
+    topic: 'AI Connections & Keys',
+    question: 'How do I choose which models appear in the model dropdown?',
+    answer:
+      'Click "Configure models" at the bottom of the model dropdown (or in Settings under AI Connections), then click "Fetch all models" for any connection. You can filter by free/paid tier, capabilities, and purpose, test individual models, pin favorites, and confirm only the models you want in your workspace.',
   },
 
   // 6. Privacy & Data

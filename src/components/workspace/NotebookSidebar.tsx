@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { BrandMark } from '@/components/ui/BrandLogo';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plus,
@@ -321,9 +322,8 @@ export function NotebookSidebar({
             e.stopPropagation();
             setOpenMenuNotebookId(isMenuOpen ? null : nb.id);
           }}
-          className={`p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-zinc-200 dark:hover:bg-[#303030] transition-all cursor-pointer ${
-            isMenuOpen ? 'opacity-100 bg-zinc-200 dark:bg-[#303030] text-foreground' : 'opacity-0 group-hover:opacity-100'
-          }`}
+          className={`p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-zinc-200 dark:hover:bg-[#303030] transition-all cursor-pointer ${isMenuOpen ? 'opacity-100 bg-zinc-200 dark:bg-[#303030] text-foreground' : 'opacity-0 group-hover:opacity-100'
+            }`}
           title="Notebook actions"
         >
           <MoreVertical className="w-3.5 h-3.5" />
@@ -445,16 +445,16 @@ export function NotebookSidebar({
                     e.stopPropagation();
                   }}
                   className={`w-full relative z-10 flex items-center justify-between px-3 py-2 rounded-xl text-xs font-sans transition-colors text-left cursor-pointer group/chat ${isChatActive
-                      ? 'text-brand-600 dark:text-brand-200 font-medium'
-                      : 'text-muted-foreground hover:text-foreground'
+                    ? 'text-brand-600 dark:text-brand-200 font-medium'
+                    : 'text-muted-foreground hover:text-foreground'
                     }`}
                   title={c.title}
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <MessageSquare
                       className={`w-3.5 h-3.5 shrink-0 ${isChatActive
-                          ? 'text-brand-400'
-                          : 'text-[#71717a] group-hover/chat:text-[#9a9a94]'
+                        ? 'text-brand-400'
+                        : 'text-[#71717a] group-hover/chat:text-[#9a9a94]'
                         }`}
                     />
                     <span className="truncate">{c.title}</span>
@@ -498,15 +498,10 @@ export function NotebookSidebar({
                   className="flex items-center gap-2.5 group transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-lg cursor-pointer"
                   title="Learning Partner — Return to home"
                 >
-                  <div className="w-6 h-6 rounded-lg bg-brand-600 flex items-center justify-center font-display font-extrabold text-white text-xs shadow-md shadow-brand-600/30 group-hover:scale-105 transition-transform">
-                    LP
-                  </div>
+                  <BrandMark className="w-7 h-7 rounded-lg shadow-md shadow-brand-600/30 group-hover:scale-105 transition-transform" />
                   <div className="flex flex-col">
-                    <span className="font-display font-bold text-sm text-foreground tracking-tight leading-none group-hover:text-brand-300 transition-colors">
+                    <span className="font-display font-bold text-sm sm:text-lg text-foreground tracking-tight whitespace-nowrap group-hover:text-brand-400 transition-colors">
                       Learning Partner
-                    </span>
-                    <span className="text-[10px] text-muted-foreground font-mono mt-0.5">
-                      NotebookLM Open
                     </span>
                   </div>
                 </Link>
@@ -543,374 +538,374 @@ export function NotebookSidebar({
                   {t('new_notebook')}
                 </Button>
 
-              {/* Search Notebooks */}
-              <div className="relative mb-4 px-0.5">
-                <Search className="h-3.5 w-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/60" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={t('search_notebooks')}
-                  className="w-full bg-surface-raised border border-border rounded-xl pl-8 pr-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-brand-500 font-sans"
-                />
-              </div>
-
-              {/* Scrollable Notebooks List */}
-              <div
-                className="flex-1 min-h-0 overflow-y-auto space-y-5 pr-1 scrollbar-thin scrollbar-thumb-border overscroll-contain"
-                data-lenis-prevent
-                onMouseLeave={() => setHoveredNotebookId(null)}
-              >
-                {/* 1. Pinned Notebooks */}
-                {pinnedNotebooks.length > 0 && (
-                  <div>
-                    <div className="flex items-center gap-1.5 px-2 my-2 text-[10px] font-display font-bold uppercase tracking-wider text-muted-foreground/70">
-                      <Pin className="h-3 w-3 text-brand-400" />
-                      <span>Pinned Notebooks</span>
-                    </div>
-
-                    <div className="space-y-1.5 relative">
-                      {pinnedNotebooks.map((nb) => {
-                        const isActive = activeNotebookId === nb.id;
-                        const isMenuOpen = openMenuNotebookId === nb.id;
-                        return (
-                          <div key={nb.id} className={`space-y-1 relative ${isMenuOpen ? 'z-40' : 'z-auto'}`}>
-                            <div
-                              className={`relative ${isMenuOpen ? 'z-40' : 'z-auto'}`}
-                              onMouseEnter={() => setHoveredNotebookId(nb.id)}
-                            >
-                              <GlidingHighlight
-                                activeId={isActive ? nb.id : null}
-                                hoverId={hoveredNotebookId}
-                                itemId={nb.id}
-                                layoutId="pinned-notebooks-sidebar-glide"
-                                className={
-                                  isActive
-                                    ? 'bg-brand-500/15 border border-brand-500/40'
-                                    : 'bg-zinc-100 border border-zinc-200 dark:bg-surface-raised dark:border-border'
-                                }
-                              />
-                              <div
-                                onClick={() => {
-                                  if (typeof window !== 'undefined' && window.innerWidth < 768) {
-                                    setSidebarOpen(false);
-                                  }
-                                  router.push(`/app/notebooks/${nb.id}`);
-                                }}
-                                className={`group relative flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition cursor-pointer ${isMenuOpen ? 'z-40' : 'z-10'
-                                  } ${isActive
-                                    ? 'text-brand-700 dark:text-brand-300 font-semibold'
-                                    : 'text-zinc-600 hover:text-zinc-900 dark:text-muted-foreground dark:hover:text-foreground'
-                                  }`}
-                              >
-                                <div className="flex items-center gap-2 min-w-0 pr-1">
-                                  <BookOpen className={`h-3.5 w-3.5 shrink-0 ${isActive ? 'text-brand-600 dark:text-brand-400' : 'text-zinc-500 dark:text-muted-foreground'}`} />
-                                  <span className="truncate font-serif">{nb.title}</span>
-                                </div>
-
-                                {renderNotebookMenu(nb)}
-                              </div>
-                            </div>
-                            {renderNotebookChatsSublist(nb.id)}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* 2. All Other Notebooks */}
-                <div>
-                  <div className="flex items-center justify-between px-2 mb-2 text-[10px] font-display font-bold uppercase tracking-wider text-muted-foreground/70">
-                    <span>Notebooks ({notebooks.length})</span>
-                  </div>
-
-                  <div className="space-y-1 relative">
-                    {otherNotebooks.length === 0 && pinnedNotebooks.length === 0 ? (
-                      <div className="px-3 py-6 text-center text-xs text-muted-foreground/80 font-serif">
-                        No notebooks found.
-                      </div>
-                    ) : (
-                      otherNotebooks.map((nb) => {
-                        const isActive = activeNotebookId === nb.id;
-                        const isMenuOpen = openMenuNotebookId === nb.id;
-                        return (
-                          <div key={nb.id} className={`space-y-1 relative ${isMenuOpen ? 'z-40' : 'z-auto'}`}>
-                            <div
-                              className={`relative ${isMenuOpen ? 'z-40' : 'z-auto'}`}
-                              onMouseEnter={() => setHoveredNotebookId(nb.id)}
-                            >
-                              <GlidingHighlight
-                                activeId={isActive ? nb.id : null}
-                                hoverId={hoveredNotebookId}
-                                itemId={nb.id}
-                                layoutId="other-notebooks-sidebar-glide"
-                                className={
-                                  isActive
-                                    ? 'bg-brand-500/15 border border-brand-500/40'
-                                    : 'bg-zinc-100 border border-zinc-200 dark:bg-surface-raised dark:border-border'
-                                }
-                              />
-                              <div
-                                onClick={() => {
-                                  if (typeof window !== 'undefined' && window.innerWidth < 768) {
-                                    setSidebarOpen(false);
-                                  }
-                                  router.push(`/app/notebooks/${nb.id}`);
-                                }}
-                                className={`group relative flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition cursor-pointer ${isMenuOpen ? 'z-40' : 'z-10'
-                                  } ${isActive
-                                    ? 'text-brand-700 dark:text-brand-300 font-semibold'
-                                    : 'text-zinc-600 hover:text-zinc-900 dark:text-muted-foreground dark:hover:text-foreground'
-                                  }`}
-                              >
-                                <div className="flex items-center gap-2 min-w-0 pr-1">
-                                  <Folder className={`h-3.5 w-3.5 shrink-0 ${isActive ? 'text-brand-600 dark:text-brand-400' : 'text-zinc-500 dark:text-muted-foreground'}`} />
-                                  <span className="truncate font-serif">{nb.title}</span>
-                                </div>
-
-                                {renderNotebookMenu(nb)}
-                              </div>
-                            </div>
-                            {renderNotebookChatsSublist(nb.id)}
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
+                {/* Search Notebooks */}
+                <div className="relative mb-4 px-0.5">
+                  <Search className="h-3.5 w-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/60" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t('search_notebooks')}
+                    className="w-full bg-surface-raised border border-border rounded-xl pl-8 pr-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-brand-500 font-sans"
+                  />
                 </div>
-              </div>
 
-              {/* ---------------------------------------------------------------- */}
-              {/* Bottom User Button & Upward Popover Menu                          */}
-              {/* ---------------------------------------------------------------- */}
-              <div className="relative pt-3 border-t border-border mt-auto pb-[max(0.5rem,env(safe-area-inset-bottom))]" ref={userMenuRef}>
-                {/* Popover Menu opening upward */}
-                <AnimatePresence>
-                  {userMenuOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                      transition={{ duration: 0.15, ease: 'easeOut' }}
-                      className="absolute bottom-full left-0 right-0 mb-2 rounded-2xl border border-border bg-surface text-foreground shadow-2xl p-1.5 text-xs z-50 overflow-hidden"
-                    >
-                      {/* User Email Header with Avatar - Clickable to open Profile */}
-                      <div
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          if (onOpenSettings) onOpenSettings();
-                          else router.push('/settings');
-                        }}
-                        className="flex items-center gap-2.5 px-3 py-2 border-b border-border/60 mb-1 select-none font-sans cursor-pointer hover:bg-surface-raised rounded-xl transition group"
-                        title="Open User Profile"
-                      >
-                        {userAvatarUrl ? (
-                          <img
-                            src={userAvatarUrl}
-                            alt={userDisplayName}
-                            className="w-7 h-7 rounded-full object-cover border border-purple-500/40 shrink-0 shadow-sm"
-                          />
-                        ) : (
-                          <div className="w-7 h-7 rounded-full bg-surface-raised border border-border text-purple-600 dark:text-purple-400 flex items-center justify-center font-display font-bold text-xs shrink-0 shadow-sm">
-                            {userDisplayName.charAt(0).toUpperCase()}
-                          </div>
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-display font-semibold text-foreground truncate group-hover:text-purple-600 dark:group-hover:text-purple-300 transition-colors">
-                            {userDisplayName}
-                          </p>
-                          <p className="text-[10px] text-muted-foreground truncate font-mono">
-                            {userEmail || 'Scholar'}
-                          </p>
-                        </div>
+                {/* Scrollable Notebooks List */}
+                <div
+                  className="flex-1 min-h-0 overflow-y-auto space-y-5 pr-1 scrollbar-thin scrollbar-thumb-border overscroll-contain"
+                  data-lenis-prevent
+                  onMouseLeave={() => setHoveredNotebookId(null)}
+                >
+                  {/* 1. Pinned Notebooks */}
+                  {pinnedNotebooks.length > 0 && (
+                    <div>
+                      <div className="flex items-center gap-1.5 px-2 my-2 text-[10px] font-display font-bold uppercase tracking-wider text-muted-foreground/70">
+                        <Pin className="h-3 w-3 text-brand-400" />
+                        <span>Pinned Notebooks</span>
                       </div>
 
-                      <div className="space-y-0.5 relative" onMouseLeave={() => setHoveredUserMenuItem(null)}>
-                        {/* 1. User Profile & Settings - Always accessible */}
-                        <div className="relative w-full" onMouseEnter={() => setHoveredUserMenuItem('settings')}>
-                          <GlidingHighlight
-                            activeId={null}
-                            hoverId={hoveredUserMenuItem}
-                            itemId="settings"
-                            layoutId="user-popover-item"
-                            className="bg-surface-raised border border-border"
-                          />
-                          <button
-                            onClick={() => {
-                              setUserMenuOpen(false);
-                              if (onOpenSettings) onOpenSettings();
-                              else router.push('/settings');
-                            }}
-                            className="relative z-10 w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-foreground transition-colors cursor-pointer group"
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <UserIcon className="w-4 h-4 text-purple-600 dark:text-purple-400 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors" />
-                              <span className="font-display font-medium">User Profile &amp; Settings</span>
+                      <div className="space-y-1.5 relative">
+                        {pinnedNotebooks.map((nb) => {
+                          const isActive = activeNotebookId === nb.id;
+                          const isMenuOpen = openMenuNotebookId === nb.id;
+                          return (
+                            <div key={nb.id} className={`space-y-1 relative ${isMenuOpen ? 'z-40' : 'z-auto'}`}>
+                              <div
+                                className={`relative ${isMenuOpen ? 'z-40' : 'z-auto'}`}
+                                onMouseEnter={() => setHoveredNotebookId(nb.id)}
+                              >
+                                <GlidingHighlight
+                                  activeId={isActive ? nb.id : null}
+                                  hoverId={hoveredNotebookId}
+                                  itemId={nb.id}
+                                  layoutId="pinned-notebooks-sidebar-glide"
+                                  className={
+                                    isActive
+                                      ? 'bg-brand-500/15 border border-brand-500/40'
+                                      : 'bg-zinc-100 border border-zinc-200 dark:bg-surface-raised dark:border-border'
+                                  }
+                                />
+                                <div
+                                  onClick={() => {
+                                    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                                      setSidebarOpen(false);
+                                    }
+                                    router.push(`/app/notebooks/${nb.id}`);
+                                  }}
+                                  className={`group relative flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition cursor-pointer ${isMenuOpen ? 'z-40' : 'z-10'
+                                    } ${isActive
+                                      ? 'text-brand-700 dark:text-brand-300 font-semibold'
+                                      : 'text-zinc-600 hover:text-zinc-900 dark:text-muted-foreground dark:hover:text-foreground'
+                                    }`}
+                                >
+                                  <div className="flex items-center gap-2 min-w-0 pr-1">
+                                    <BookOpen className={`h-3.5 w-3.5 shrink-0 ${isActive ? 'text-brand-600 dark:text-brand-400' : 'text-zinc-500 dark:text-muted-foreground'}`} />
+                                    <span className="truncate font-serif">{nb.title}</span>
+                                  </div>
+
+                                  {renderNotebookMenu(nb)}
+                                </div>
+                              </div>
+                              {renderNotebookChatsSublist(nb.id)}
                             </div>
-                            <span className="text-[10px] text-muted-foreground font-mono">Profile</span>
-                          </button>
-                        </div>
-
-                        {/* 2. Language - Opens Language Selector Dialog */}
-                        <div className="relative w-full" onMouseEnter={() => setHoveredUserMenuItem('language')}>
-                          <GlidingHighlight
-                            activeId={null}
-                            hoverId={hoveredUserMenuItem}
-                            itemId="language"
-                            layoutId="user-popover-item"
-                            className="bg-surface-raised border border-border"
-                          />
-                          <button
-                            onClick={() => {
-                              setUserMenuOpen(false);
-                              setLanguageDialogOpen(true);
-                            }}
-                            className="relative z-10 w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-foreground transition-colors cursor-pointer group"
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <Globe className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-                              <span className="font-display font-medium">{t('language')}</span>
-                            </div>
-                            <span className="text-[10px] text-brand-600 dark:text-brand-400 font-medium">
-                              {activeLangObj?.native || 'English'}
-                            </span>
-                          </button>
-                        </div>
-
-                        {/* 3. Get API keys (Google AI Studio) */}
-                        <div className="relative w-full" onMouseEnter={() => setHoveredUserMenuItem('api-keys')}>
-                          <GlidingHighlight
-                            activeId={null}
-                            hoverId={hoveredUserMenuItem}
-                            itemId="api-keys"
-                            layoutId="user-popover-item"
-                            className="bg-surface-raised border border-border"
-                          />
-                          <a
-                            href="https://aistudio.google.com/app/apikey"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => setUserMenuOpen(false)}
-                            className="relative z-10 w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-foreground transition-colors cursor-pointer group"
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <Key className="w-4 h-4 text-brand-600 dark:text-brand-400 group-hover:text-brand-700 dark:group-hover:text-brand-300 transition-colors" />
-                              <span className="font-display font-medium">{t('get_api_keys')}</span>
-                            </div>
-                            <ExternalLink className="w-3.5 h-3.5 text-muted-foreground group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors" />
-                          </a>
-                        </div>
-
-                        {/* 4. Get Help & Shortcuts */}
-                        <div className="relative w-full" onMouseEnter={() => setHoveredUserMenuItem('help')}>
-                          <GlidingHighlight
-                            activeId={null}
-                            hoverId={hoveredUserMenuItem}
-                            itemId="help"
-                            layoutId="user-popover-item"
-                            className="bg-surface-raised border border-border"
-                          />
-                          <button
-                            onClick={() => {
-                              setUserMenuOpen(false);
-                              setHelpDialogOpen(true);
-                            }}
-                            className="relative z-10 w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-foreground transition-colors cursor-pointer group"
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <HelpCircle className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-                              <span className="font-display font-medium">{t('help_shortcuts')}</span>
-                            </div>
-                          </button>
-                        </div>
-
-                        {/* 5. Learn more / About */}
-                        <div className="relative w-full" onMouseEnter={() => setHoveredUserMenuItem('about')}>
-                          <GlidingHighlight
-                            activeId={null}
-                            hoverId={hoveredUserMenuItem}
-                            itemId="about"
-                            layoutId="user-popover-item"
-                            className="bg-surface-raised border border-border"
-                          />
-                          <button
-                            onClick={() => {
-                              setUserMenuOpen(false);
-                              setAboutDialogOpen(true);
-                            }}
-                            className="relative z-10 w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-foreground transition-colors cursor-pointer group"
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <Info className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-                              <span className="font-display font-medium">{t('about_app')}</span>
-                            </div>
-                            <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
-                          </button>
-                        </div>
-
-                        {/* Divider */}
-                        <div className="my-1 border-t border-border/60" />
-
-                        {/* 6. Log out */}
-                        <div className="relative w-full" onMouseEnter={() => setHoveredUserMenuItem('logout')}>
-                          <GlidingHighlight
-                            activeId={null}
-                            hoverId={hoveredUserMenuItem}
-                            itemId="logout"
-                            layoutId="user-popover-item"
-                            className="bg-red-500/10 border border-red-500/30"
-                          />
-                          <button
-                            onClick={handleSignOut}
-                            className="relative z-10 w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-red-600 dark:text-[#f87171] transition-colors cursor-pointer group"
-                          >
-                            <LogOut className="w-4 h-4 text-red-600 dark:text-[#f87171] group-hover:translate-x-0.5 transition-transform" />
-                            <span className="font-display font-medium">{t('logout')}</span>
-                          </button>
-                        </div>
+                          );
+                        })}
                       </div>
-                    </motion.div>
+                    </div>
                   )}
-                </AnimatePresence>
 
-                {/* The User Button: Initial Circle or Photo + Display Name + Chevron */}
-                <div className="flex items-center">
-                  <button
-                    onClick={() => setUserMenuOpen(!userMenuOpen)}
-                    className="flex items-center gap-3 p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-surface-raised transition-colors cursor-pointer w-full min-w-0 text-left group"
-                  >
-                    {/* Circle Avatar with Image or Initial */}
-                    {userAvatarUrl ? (
-                      <img
-                        src={userAvatarUrl}
-                        alt={userDisplayName}
-                        className="w-8 h-8 rounded-full object-cover border border-zinc-200 dark:border-border shrink-0 shadow-xs group-hover:border-brand-500/40 transition-colors"
-                      />
-                    ) : (
-                      <div className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-surface-raised border border-zinc-200 dark:border-border text-brand-600 dark:text-brand-400 flex items-center justify-center font-display font-bold text-xs shrink-0 shadow-xs group-hover:border-brand-500/40 transition-colors">
-                        {userDisplayName.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-
-                    {/* Display Name and Animated Chevron */}
-                    <div className="flex items-center justify-between min-w-0 flex-1 pr-1">
-                      <span className="text-xs font-display font-semibold text-zinc-900 dark:text-[#f4f4f2] truncate group-hover:text-brand-600 dark:group-hover:text-brand-300 transition-colors">
-                        {userDisplayName}
-                      </span>
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 text-zinc-400 dark:text-muted-foreground shrink-0 transition-transform duration-200 ${userMenuOpen ? 'rotate-180 text-brand-600 dark:text-brand-400' : ''
-                          }`}
-                      />
+                  {/* 2. All Other Notebooks */}
+                  <div>
+                    <div className="flex items-center justify-between px-2 mb-2 text-[10px] font-display font-bold uppercase tracking-wider text-muted-foreground/70">
+                      <span>Notebooks ({notebooks.length})</span>
                     </div>
-                  </button>
+
+                    <div className="space-y-1 relative">
+                      {otherNotebooks.length === 0 && pinnedNotebooks.length === 0 ? (
+                        <div className="px-3 py-6 text-center text-xs text-muted-foreground/80 font-serif">
+                          No notebooks found.
+                        </div>
+                      ) : (
+                        otherNotebooks.map((nb) => {
+                          const isActive = activeNotebookId === nb.id;
+                          const isMenuOpen = openMenuNotebookId === nb.id;
+                          return (
+                            <div key={nb.id} className={`space-y-1 relative ${isMenuOpen ? 'z-40' : 'z-auto'}`}>
+                              <div
+                                className={`relative ${isMenuOpen ? 'z-40' : 'z-auto'}`}
+                                onMouseEnter={() => setHoveredNotebookId(nb.id)}
+                              >
+                                <GlidingHighlight
+                                  activeId={isActive ? nb.id : null}
+                                  hoverId={hoveredNotebookId}
+                                  itemId={nb.id}
+                                  layoutId="other-notebooks-sidebar-glide"
+                                  className={
+                                    isActive
+                                      ? 'bg-brand-500/15 border border-brand-500/40'
+                                      : 'bg-zinc-100 border border-zinc-200 dark:bg-surface-raised dark:border-border'
+                                  }
+                                />
+                                <div
+                                  onClick={() => {
+                                    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                                      setSidebarOpen(false);
+                                    }
+                                    router.push(`/app/notebooks/${nb.id}`);
+                                  }}
+                                  className={`group relative flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition cursor-pointer ${isMenuOpen ? 'z-40' : 'z-10'
+                                    } ${isActive
+                                      ? 'text-brand-700 dark:text-brand-300 font-semibold'
+                                      : 'text-zinc-600 hover:text-zinc-900 dark:text-muted-foreground dark:hover:text-foreground'
+                                    }`}
+                                >
+                                  <div className="flex items-center gap-2 min-w-0 pr-1">
+                                    <Folder className={`h-3.5 w-3.5 shrink-0 ${isActive ? 'text-brand-600 dark:text-brand-400' : 'text-zinc-500 dark:text-muted-foreground'}`} />
+                                    <span className="truncate font-serif">{nb.title}</span>
+                                  </div>
+
+                                  {renderNotebookMenu(nb)}
+                                </div>
+                              </div>
+                              {renderNotebookChatsSublist(nb.id)}
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* ---------------------------------------------------------------- */}
+                {/* Bottom User Button & Upward Popover Menu                          */}
+                {/* ---------------------------------------------------------------- */}
+                <div className="relative pt-3 border-t border-border mt-auto pb-[max(0.5rem,env(safe-area-inset-bottom))]" ref={userMenuRef}>
+                  {/* Popover Menu opening upward */}
+                  <AnimatePresence>
+                    {userMenuOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                        transition={{ duration: 0.15, ease: 'easeOut' }}
+                        className="absolute bottom-full left-0 right-0 mb-2 rounded-2xl border border-border bg-surface text-foreground shadow-2xl p-1.5 text-xs z-50 overflow-hidden"
+                      >
+                        {/* User Email Header with Avatar - Clickable to open Profile */}
+                        <div
+                          onClick={() => {
+                            setUserMenuOpen(false);
+                            if (onOpenSettings) onOpenSettings();
+                            else router.push('/settings');
+                          }}
+                          className="flex items-center gap-2.5 px-3 py-2 border-b border-border/60 mb-1 select-none font-sans cursor-pointer hover:bg-surface-raised rounded-xl transition group"
+                          title="Open User Profile"
+                        >
+                          {userAvatarUrl ? (
+                            <img
+                              src={userAvatarUrl}
+                              alt={userDisplayName}
+                              className="w-7 h-7 rounded-full object-cover border border-purple-500/40 shrink-0 shadow-sm"
+                            />
+                          ) : (
+                            <div className="w-7 h-7 rounded-full bg-surface-raised border border-border text-purple-600 dark:text-purple-400 flex items-center justify-center font-display font-bold text-xs shrink-0 shadow-sm">
+                              {userDisplayName.charAt(0).toUpperCase()}
+                            </div>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-display font-semibold text-foreground truncate group-hover:text-purple-600 dark:group-hover:text-purple-300 transition-colors">
+                              {userDisplayName}
+                            </p>
+                            <p className="text-[10px] text-muted-foreground truncate font-mono">
+                              {userEmail || 'Scholar'}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-0.5 relative" onMouseLeave={() => setHoveredUserMenuItem(null)}>
+                          {/* 1. User Profile & Settings - Always accessible */}
+                          <div className="relative w-full" onMouseEnter={() => setHoveredUserMenuItem('settings')}>
+                            <GlidingHighlight
+                              activeId={null}
+                              hoverId={hoveredUserMenuItem}
+                              itemId="settings"
+                              layoutId="user-popover-item"
+                              className="bg-surface-raised border border-border"
+                            />
+                            <button
+                              onClick={() => {
+                                setUserMenuOpen(false);
+                                if (onOpenSettings) onOpenSettings();
+                                else router.push('/settings');
+                              }}
+                              className="relative z-10 w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-foreground transition-colors cursor-pointer group"
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <UserIcon className="w-4 h-4 text-purple-600 dark:text-purple-400 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors" />
+                                <span className="font-display font-medium">User Profile &amp; Settings</span>
+                              </div>
+                              <span className="text-[10px] text-muted-foreground font-mono">Profile</span>
+                            </button>
+                          </div>
+
+                          {/* 2. Language - Opens Language Selector Dialog */}
+                          <div className="relative w-full" onMouseEnter={() => setHoveredUserMenuItem('language')}>
+                            <GlidingHighlight
+                              activeId={null}
+                              hoverId={hoveredUserMenuItem}
+                              itemId="language"
+                              layoutId="user-popover-item"
+                              className="bg-surface-raised border border-border"
+                            />
+                            <button
+                              onClick={() => {
+                                setUserMenuOpen(false);
+                                setLanguageDialogOpen(true);
+                              }}
+                              className="relative z-10 w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-foreground transition-colors cursor-pointer group"
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <Globe className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                                <span className="font-display font-medium">{t('language')}</span>
+                              </div>
+                              <span className="text-[10px] text-brand-600 dark:text-brand-400 font-medium">
+                                {activeLangObj?.native || 'English'}
+                              </span>
+                            </button>
+                          </div>
+
+                          {/* 3. Get API keys (Google AI Studio) */}
+                          <div className="relative w-full" onMouseEnter={() => setHoveredUserMenuItem('api-keys')}>
+                            <GlidingHighlight
+                              activeId={null}
+                              hoverId={hoveredUserMenuItem}
+                              itemId="api-keys"
+                              layoutId="user-popover-item"
+                              className="bg-surface-raised border border-border"
+                            />
+                            <a
+                              href="https://aistudio.google.com/app/apikey"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="relative z-10 w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-foreground transition-colors cursor-pointer group"
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <Key className="w-4 h-4 text-brand-600 dark:text-brand-400 group-hover:text-brand-700 dark:group-hover:text-brand-300 transition-colors" />
+                                <span className="font-display font-medium">{t('get_api_keys')}</span>
+                              </div>
+                              <ExternalLink className="w-3.5 h-3.5 text-muted-foreground group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors" />
+                            </a>
+                          </div>
+
+                          {/* 4. Get Help & Shortcuts */}
+                          <div className="relative w-full" onMouseEnter={() => setHoveredUserMenuItem('help')}>
+                            <GlidingHighlight
+                              activeId={null}
+                              hoverId={hoveredUserMenuItem}
+                              itemId="help"
+                              layoutId="user-popover-item"
+                              className="bg-surface-raised border border-border"
+                            />
+                            <button
+                              onClick={() => {
+                                setUserMenuOpen(false);
+                                setHelpDialogOpen(true);
+                              }}
+                              className="relative z-10 w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-foreground transition-colors cursor-pointer group"
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <HelpCircle className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                                <span className="font-display font-medium">{t('help_shortcuts')}</span>
+                              </div>
+                            </button>
+                          </div>
+
+                          {/* 5. Learn more / About */}
+                          <div className="relative w-full" onMouseEnter={() => setHoveredUserMenuItem('about')}>
+                            <GlidingHighlight
+                              activeId={null}
+                              hoverId={hoveredUserMenuItem}
+                              itemId="about"
+                              layoutId="user-popover-item"
+                              className="bg-surface-raised border border-border"
+                            />
+                            <button
+                              onClick={() => {
+                                setUserMenuOpen(false);
+                                setAboutDialogOpen(true);
+                              }}
+                              className="relative z-10 w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-foreground transition-colors cursor-pointer group"
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <Info className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                                <span className="font-display font-medium">{t('about_app')}</span>
+                              </div>
+                              <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+                            </button>
+                          </div>
+
+                          {/* Divider */}
+                          <div className="my-1 border-t border-border/60" />
+
+                          {/* 6. Log out */}
+                          <div className="relative w-full" onMouseEnter={() => setHoveredUserMenuItem('logout')}>
+                            <GlidingHighlight
+                              activeId={null}
+                              hoverId={hoveredUserMenuItem}
+                              itemId="logout"
+                              layoutId="user-popover-item"
+                              className="bg-red-500/10 border border-red-500/30"
+                            />
+                            <button
+                              onClick={handleSignOut}
+                              className="relative z-10 w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-red-600 dark:text-[#f87171] transition-colors cursor-pointer group"
+                            >
+                              <LogOut className="w-4 h-4 text-red-600 dark:text-[#f87171] group-hover:translate-x-0.5 transition-transform" />
+                              <span className="font-display font-medium">{t('logout')}</span>
+                            </button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* The User Button: Initial Circle or Photo + Display Name + Chevron */}
+                  <div className="flex items-center">
+                    <button
+                      onClick={() => setUserMenuOpen(!userMenuOpen)}
+                      className="flex items-center gap-3 p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-surface-raised transition-colors cursor-pointer w-full min-w-0 text-left group"
+                    >
+                      {/* Circle Avatar with Image or Initial */}
+                      {userAvatarUrl ? (
+                        <img
+                          src={userAvatarUrl}
+                          alt={userDisplayName}
+                          className="w-8 h-8 rounded-full object-cover border border-zinc-200 dark:border-border shrink-0 shadow-xs group-hover:border-brand-500/40 transition-colors"
+                        />
+                      ) : (
+                        <div className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-surface-raised border border-zinc-200 dark:border-border text-brand-600 dark:text-brand-400 flex items-center justify-center font-display font-bold text-xs shrink-0 shadow-xs group-hover:border-brand-500/40 transition-colors">
+                          {userDisplayName.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+
+                      {/* Display Name and Animated Chevron */}
+                      <div className="flex items-center justify-between min-w-0 flex-1 pr-1">
+                        <span className="text-xs font-display font-semibold text-zinc-900 dark:text-[#f4f4f2] truncate group-hover:text-brand-600 dark:group-hover:text-brand-300 transition-colors">
+                          {userDisplayName}
+                        </span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 text-zinc-400 dark:text-muted-foreground shrink-0 transition-transform duration-200 ${userMenuOpen ? 'rotate-180 text-brand-600 dark:text-brand-400' : ''
+                            }`}
+                        />
+                      </div>
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          </motion.aside>
-        </>
-      )}
-    </AnimatePresence>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* Dialog: Language Picker */}
       <Dialog
@@ -929,8 +924,8 @@ export function NotebookSidebar({
                   onClick={() => handleSelectLanguage(lang.code)}
                   disabled={savingLanguage}
                   className={`flex items-center justify-between p-2.5 rounded-xl border text-xs font-display transition cursor-pointer text-left ${isSelected
-                      ? 'bg-brand-500/10 border-brand-500 text-foreground font-semibold shadow-sm'
-                      : 'bg-surface border-border text-muted-foreground hover:text-foreground hover:bg-surface-raised hover:border-brand-500/30'
+                    ? 'bg-brand-500/10 border-brand-500 text-foreground font-semibold shadow-sm'
+                    : 'bg-surface border-border text-muted-foreground hover:text-foreground hover:bg-surface-raised hover:border-brand-500/30'
                     }`}
                 >
                   <div className="flex flex-col">

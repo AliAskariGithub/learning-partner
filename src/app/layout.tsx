@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { ThemeProvider } from '@/components/theme-provider';
 import { MotionProvider } from '@/components/motion-provider';
 import { ToastProvider } from '@/components/ui/toast';
@@ -6,10 +6,24 @@ import { LanguageProvider } from '@/lib/i18n/LanguageContext';
 import { CookieBanner } from '@/components/cookies/CookieBanner';
 import './globals.css';
 
+export const viewport: Viewport = {
+  themeColor: '#7C3AED',
+};
+
 export const metadata: Metadata = {
   title: 'Learning Partner — AI Notebooks Grounded in Your Sources',
   description:
     'Free, open alternative to Google NotebookLM. Create notebooks, upload sources, and study with grounded AI citations.',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-16.png', sizes: '16x16', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  manifest: '/site.webmanifest',
 };
 
 export default function RootLayout({

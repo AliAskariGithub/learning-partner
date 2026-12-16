@@ -104,7 +104,7 @@ export function TestimonialsSection() {
             .
           </h2>
 
-          <p className="text-muted-foreground font-sans text-sm sm:text-base max-w-md leading-relaxed">
+          <p className="text-muted-foreground font-serif text-sm sm:text-base max-w-md leading-relaxed">
             From doctoral researchers verifying dense citations to students prepping for medical boards—see how learners master difficult material with zero hallucinations.
           </p>
 
@@ -139,8 +139,8 @@ export function TestimonialsSection() {
                 isPaused
                   ? false
                   : {
-                      y: ['0%', '-50%'],
-                    }
+                    y: ['0%', '-50%'],
+                  }
               }
               transition={{
                 duration: 30,

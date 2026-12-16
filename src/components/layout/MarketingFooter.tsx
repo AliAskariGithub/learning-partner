@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion, type Variants } from 'framer-motion';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { siteConfig } from '@/config/site';
+import { BrandMark } from '@/components/ui/BrandLogo';
 
 const staggerContainer: Variants = {
   hidden: { opacity: 0 },
@@ -184,9 +185,7 @@ export function MarketingFooter({
           <div className="flex flex-col md:flex-row justify-between items-start gap-10 sm:gap-14 mb-12 sm:mb-16 pt-8 border-t border-border">
             <motion.div variants={riseItem} className="flex items-center gap-3 text-foreground">
               {brandLogo || (
-                <div className="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center font-display font-extrabold text-white text-sm shadow-md shadow-brand-600/30 shrink-0">
-                  LP
-                </div>
+                <BrandMark className="w-9 h-9 rounded-xl shadow-md shadow-brand-600/30" />
               )}
               <div className="flex flex-col">
                 <span className="font-display font-bold text-xl md:text-2xl tracking-tight text-foreground">

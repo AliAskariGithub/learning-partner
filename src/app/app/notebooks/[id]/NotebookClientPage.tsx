@@ -129,9 +129,35 @@ export function NotebookClientPage({
     } catch {}
   }, [notebook.id]);
 
-  const [selectedMode, setSelectedMode] = useState<'chat' | 'learn' | 'quiz'>(
-    (initialConversations[0]?.mode as 'chat' | 'learn' | 'quiz') || 'chat'
-  );
+  const [selectedMode, setSelectedMode] = useState<'chat' | 'learn' | 'quiz'>('chat');
+  const enteredLearnFullscreenRef = useRef(false);
+
+  // Sync browser fullscreen exit (Esc / F11) back out of Learn focus mode
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      const isFs = Boolean(document.fullscreenElement);
+      if (isFs) {
+        enteredLearnFullscreenRef.current = true;
+      } else if (enteredLearnFullscreenRef.current) {
+        enteredLearnFullscreenRef.current = false;
+        setSelectedMode((prev) => (prev === 'learn' ? 'chat' : prev));
+      }
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+
+  const syncLearnFullscreen = useCallback((mode: 'chat' | 'learn' | 'quiz') => {
+    if (typeof document === 'undefined') return;
+    if (mode === 'learn') {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      enteredLearnFullscreenRef.current = false;
+      document.exitFullscreen().catch(() => {});
+    }
+  }, []);
 
   // Open sidebar by default on desktop for chat/quiz, keep closed in learn mode or mobile
   useEffect(() => {
@@ -390,6 +416,7 @@ export function NotebookClientPage({
       }
       const nextMode = (conv.mode as 'chat' | 'learn' | 'quiz') || 'chat';
       setSelectedMode(nextMode);
+      syncLearnFullscreen(nextMode);
       if (nextMode === 'learn') {
         setSidebarOpen(false);
       }
@@ -412,6 +439,8 @@ export function NotebookClientPage({
     setMessages([]);
     setStreamingContent('');
     setStreamingCitations([]);
+    setSelectedMode('chat');
+    syncLearnFullscreen('chat');
     try {
       if (typeof window !== 'undefined') {
         const url = new URL(window.location.href);
@@ -1032,6 +1061,7 @@ export function NotebookClientPage({
           selectedMode={selectedMode}
           onSelectMode={(mode) => {
             setSelectedMode(mode);
+            syncLearnFullscreen(mode);
             if (mode === 'learn') {
               setSidebarOpen(false);
             }
